@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens                                                       */
+/* ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f1f3f6;
+  --foreground: #0f172a;
+  --muted-foreground: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #0f172a;
+  --primary-foreground: #ffffff;
+  --accent: #ea7317;
+  --ok: #059669;
+  --ok-bg: #d1fae5;
+  --low: #b45309;
+  --low-bg: #fef3c7;
+  --critical: #dc2626;
+  --critical-bg: #fee2e2;
+  --ring: #94a3b8;
+}
+
+:root.dark {
+  --background: #0b1120;
+  --surface: #111c30;
+  --surface-muted: #17233b;
+  --foreground: #e2e8f0;
+  --muted-foreground: #94a3b8;
+  --border: #24334d;
+  --border-strong: #33456a;
+  --primary: #e2e8f0;
+  --primary-foreground: #0b1120;
+  --accent: #fb923c;
+  --ok: #34d399;
+  --ok-bg: #064e3b;
+  --low: #fbbf24;
+  --low-bg: #4a2f08;
+  --critical: #f87171;
+  --critical-bg: #4c1111;
+  --ring: #475569;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-low: var(--low);
+  --color-low-bg: var(--low-bg);
+  --color-critical: var(--critical);
+  --color-critical-bg: var(--critical-bg);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-thai), "Noto Sans Thai", "IBM Plex Sans Thai", Tahoma, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+* {
+  border-color: var(--border);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-thai), "Noto Sans Thai", "IBM Plex Sans Thai", Tahoma, sans-serif;
+  /* ภาษาไทยไม่มีเว้นวรรคระหว่างคำ — ให้เบราว์เซอร์ตัดคำตามพจนานุกรม */
+  word-break: break-word;
+  line-break: loose;
+}
+
+:lang(th) {
+  line-height: 1.7;
+}
+
+/* ตัวเลขในตารางให้กว้างเท่ากันทุกหลัก อ่านเทียบกันง่าย */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* scrollbar ที่กลมกลืนกับธีม */
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Print — ใช้กับหน้า /print/* เพื่อบันทึกเป็น PDF                        */
+/* ------------------------------------------------------------------ */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  :root {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --surface-muted: #ffffff;
+    --foreground: #000000;
+    --muted-foreground: #444444;
+    --border: #999999;
+  }
+
+  body {
+    background: #ffffff;
+    font-size: 11px;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break {
+    break-after: page;
+  }
+
+  table {
+    break-inside: auto;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
 }
