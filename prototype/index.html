@@ -1,0 +1,2299 @@
+<title>สต๊อกวัสดุก่อสร้าง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+/* ==========================================================================
+   Design tokens — ชุดเดียวกับ src/app/globals.css ของแอปจริง
+   สีสถานะและสีกราฟผ่านการตรวจ contrast และระยะห่างสีสำหรับผู้มีภาวะตาบอดสี
+   ========================================================================== */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-muted: #f1f3f6;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --primary: #0f172a;
+  --on-primary: #ffffff;
+  --accent: #ea7317;
+  --ok: #059669;      --ok-bg: #d1fae5;
+  --low: #ca8a04;     --low-bg: #fef3c7;
+  --crit: #dc2626;    --crit-bg: #fee2e2;
+  --info: #1d4ed8;    --info-bg: #dbeafe;
+  --series: #2a78d6;
+  --grid: #e6e9ee;
+  --axis: #94a3b8;
+  --shadow: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.04);
+  --shadow-lg: 0 10px 30px rgba(15,23,42,.14);
+  --r: 12px;
+  --r-lg: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1120;
+    --surface: #111c30;
+    --surface-muted: #17233b;
+    --ink: #e2e8f0;
+    --muted: #94a3b8;
+    --line: #24334d;
+    --line-strong: #33456a;
+    --primary: #e2e8f0;
+    --on-primary: #0b1120;
+    --accent: #fb923c;
+    --ok: #0ea371;    --ok-bg: #06341f;
+    --low: #c98500;   --low-bg: #3d2705;
+    --crit: #e34948;  --crit-bg: #40100f;
+    --info: #93b8f5;  --info-bg: #16264a;
+    --series: #3987e5;
+    --grid: #23324c;
+    --axis: #64748b;
+    --shadow: 0 1px 2px rgba(0,0,0,.4);
+    --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #111c30;
+  --surface-muted: #17233b;
+  --ink: #e2e8f0;
+  --muted: #94a3b8;
+  --line: #24334d;
+  --line-strong: #33456a;
+  --primary: #e2e8f0;
+  --on-primary: #0b1120;
+  --accent: #fb923c;
+  --ok: #0ea371;    --ok-bg: #06341f;
+  --low: #c98500;   --low-bg: #3d2705;
+  --crit: #e34948;  --crit-bg: #40100f;
+  --info: #93b8f5;  --info-bg: #16264a;
+  --series: #3987e5;
+  --grid: #23324c;
+  --axis: #64748b;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,.5);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans Thai", Tahoma, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  line-break: loose;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- layout ---------- */
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: 256px; z-index: 40;
+  display: flex; flex-direction: column;
+  background: var(--surface); border-right: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; padding: 18px 20px 14px; }
+.brand-mark {
+  width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+  background: var(--accent); color: #fff; flex: none;
+}
+.brand-name { display: block; font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.brand-sub { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
+.nav { flex: 1; padding: 0 12px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 10px 12px; border: 0; border-radius: 10px; background: none;
+  color: var(--muted); font-size: 14px; text-align: start; cursor: pointer;
+}
+.nav-item:hover { background: var(--surface-muted); color: var(--ink); }
+.nav-item[aria-current="page"] { background: var(--primary); color: var(--on-primary); font-weight: 500; }
+.nav-count {
+  margin-inline-start: auto; padding: 1px 8px; border-radius: 999px;
+  background: var(--crit-bg); color: var(--crit); font-size: 11px; font-weight: 600;
+}
+.nav-item[aria-current="page"] .nav-count { background: rgba(127,127,127,.25); color: inherit; }
+.side-foot { border-top: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; gap: 6px; }
+.side-mail { flex: 1; min-width: 0; font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.topbar { display: none; }
+.main { flex: 1; min-width: 0; padding-inline-start: 256px; }
+.page { max-width: 1400px; margin: 0 auto; padding: 24px 28px 56px; display: flex; flex-direction: column; gap: 20px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.page-title { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.page-sub { margin-top: 2px; font-size: 14px; color: var(--muted); }
+
+/* ---------- primitives ---------- */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.card-head {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line);
+}
+.card-title { font-size: 15.5px; font-weight: 600; }
+.card-desc { margin-top: 2px; font-size: 13px; color: var(--muted); }
+.card-body { padding: 16px 20px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 38px; padding: 0 15px; border-radius: 10px; border: 1px solid transparent;
+  background: var(--primary); color: var(--on-primary); font-size: 14px; font-weight: 500;
+  cursor: pointer; white-space: nowrap; transition: opacity .12s, background .12s;
+}
+.btn:hover { opacity: .88; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.sm { height: 32px; padding: 0 11px; font-size: 13px; gap: 5px; }
+.btn.sec { background: var(--surface-muted); color: var(--ink); border-color: var(--line); }
+.btn.sec:hover { background: var(--line); opacity: 1; }
+.btn.ghost { background: none; color: var(--muted); }
+.btn.ghost:hover { background: var(--surface-muted); color: var(--ink); opacity: 1; }
+.btn.danger { background: var(--crit); color: #fff; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; flex: none;
+  border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer;
+}
+.icon-btn:hover { background: var(--surface-muted); color: var(--ink); }
+.icon-btn.danger:hover { background: var(--crit-bg); color: var(--crit); }
+
+.input, .select, .textarea {
+  width: 100%; height: 38px; padding: 0 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 14px;
+}
+.textarea { height: auto; min-height: 84px; padding: 9px 11px; resize: vertical; line-height: 1.6; }
+.input:focus, .select:focus, .textarea:focus { border-color: var(--line-strong); outline-offset: 1px; }
+.select { padding-inline-end: 28px; cursor: pointer; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.label { font-size: 13px; font-weight: 500; }
+.hint { font-size: 12px; color: var(--muted); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px;
+  border-radius: 999px; font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.badge::before { content: ""; width: 6px; height: 6px; border-radius: 999px; background: currentColor; }
+.badge.plain::before { display: none; }
+.badge.ok { background: var(--ok-bg); color: var(--ok); }
+.badge.low { background: var(--low-bg); color: var(--low); }
+.badge.crit { background: var(--crit-bg); color: var(--crit); }
+.badge.info { background: var(--info-bg); color: var(--info); }
+.badge.mute { background: var(--surface-muted); color: var(--muted); }
+
+/* ---------- tiles ---------- */
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.tile {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 14px 16px; box-shadow: var(--shadow); text-align: start;
+}
+button.tile { cursor: pointer; width: 100%; }
+button.tile:hover { border-color: var(--line-strong); }
+.tile-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+.tile-value { display: block; margin-top: 6px; font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+.tile-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.t-ok { color: var(--ok); } .t-low { color: var(--low); } .t-crit { color: var(--crit); }
+
+/* ---------- tables ---------- */
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { white-space: nowrap; font-weight: 500; font-size: 12px; color: var(--muted); text-align: start; }
+th, td { padding: 9px 12px; }
+thead tr { border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-muted) 60%, transparent); }
+tbody tr { border-bottom: 1px solid var(--line); }
+tbody tr:last-child { border-bottom: 0; }
+tbody tr:hover { background: color-mix(in srgb, var(--surface-muted) 55%, transparent); }
+.end { text-align: end; }
+.sort-btn { display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; color: inherit; cursor: pointer; padding: 0; font: inherit; }
+.sort-btn:hover { color: var(--ink); }
+.sort-btn[data-active="1"] { color: var(--ink); }
+.pin { position: sticky; inset-inline-end: 0; background: var(--surface); box-shadow: -8px 0 8px -8px rgba(15,23,42,.18); }
+thead .pin { background: color-mix(in srgb, var(--surface-muted) 60%, var(--surface)); }
+.cell-btn {
+  display: block; width: calc(100% + 12px); margin: -4px -6px; padding: 4px 6px;
+  border: 0; border-radius: 6px; background: none; color: inherit; font: inherit;
+  text-align: inherit; cursor: pointer;
+}
+.cell-btn:hover { background: var(--surface-muted); box-shadow: inset 0 0 0 1px var(--line); }
+.cell-input {
+  width: 100%; min-width: 64px; padding: 3px 6px; border-radius: 6px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font: inherit; font-variant-numeric: tabular-nums;
+}
+.mname { font-weight: 500; }
+.msub { font-size: 11.5px; color: var(--muted); }
+.trunc { display: block; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- charts ---------- */
+.chart-wrap { padding: 8px 16px 16px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font-family: inherit; font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 4px 0; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 10px; height: 10px; border-radius: 3px; }
+.bar { transition: opacity .12s; }
+.bar:hover { opacity: .78; }
+
+/* ---------- import ---------- */
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; }
+.step { display: inline-flex; align-items: center; gap: 8px; }
+.step-num {
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px;
+  background: var(--surface-muted); color: var(--muted); font-size: 11px; font-weight: 600;
+}
+.step[data-state="active"] .step-num { background: var(--primary); color: var(--on-primary); }
+.step[data-state="done"] .step-num { background: var(--ok-bg); color: var(--ok); }
+.step[data-state="active"] .step-label, .step[data-state="done"] .step-label { color: var(--ink); }
+.step-label { color: var(--muted); }
+.step-line { width: 28px; height: 1px; background: var(--line); }
+.dropzone {
+  border: 2px dashed var(--line); border-radius: var(--r-lg); background: var(--surface);
+  padding: 44px 24px; text-align: center; transition: border-color .15s, background .15s;
+}
+.dropzone[data-drag="1"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface)); }
+.dz-icon { width: 56px; height: 56px; margin: 0 auto; border-radius: 16px; display: grid; place-items: center; background: var(--surface-muted); color: var(--muted); }
+.map-row { display: grid; grid-template-columns: 220px 260px 1fr; gap: 16px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+.map-row:last-child { border-bottom: 0; }
+.req { color: var(--crit); }
+.radio-card {
+  display: flex; gap: 12px; padding: 12px; border: 1px solid var(--line);
+  border-radius: var(--r); cursor: pointer; align-items: flex-start;
+}
+.radio-card[data-on="1"] { border-color: var(--line-strong); background: var(--surface-muted); }
+
+/* ---------- misc ---------- */
+.empty { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 52px 24px; text-align: center; }
+.empty-icon { color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.empty-title { font-weight: 500; }
+.empty-desc { font-size: 13px; color: var(--muted); max-width: 420px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px; }
+.search { position: relative; flex: 1 1 240px; max-width: 320px; }
+.search .input { padding-inline-start: 36px; }
+.search svg { position: absolute; inset-inline-start: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.spacer { margin-inline-start: auto; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0 14px 12px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 500; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.split { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; align-items: start; }
+.list > li { padding: 12px 20px; border-bottom: 1px solid var(--line); }
+.list > li:last-child { border-bottom: 0; }
+.mcard { display: none; }
+.banner {
+  display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px;
+  border-radius: var(--r); font-size: 13px;
+}
+.banner.crit { background: var(--crit-bg); color: var(--crit); }
+.banner.mute { background: var(--surface-muted); color: var(--muted); }
+
+/* ---------- overlays ---------- */
+.backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15,23,42,.5); backdrop-filter: blur(2px); }
+.modal {
+  position: fixed; z-index: 61; inset-block-end: 0; inset-inline: 0; margin: 0 auto;
+  max-height: 92vh; display: flex; flex-direction: column;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg) var(--r-lg) 0 0; box-shadow: var(--shadow-lg);
+}
+@media (min-width: 640px) {
+  .modal { inset-block: 50% auto; transform: translateY(-50%); max-width: 560px; border-radius: var(--r-lg); }
+  .modal.wide { max-width: 720px; }
+}
+.modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+.modal-body { padding: 16px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--line); }
+
+.toasts { position: fixed; z-index: 80; inset-block-end: 16px; inset-inline-end: 16px; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; }
+.toast {
+  display: flex; gap: 10px; align-items: flex-start; max-width: 380px;
+  padding: 11px 14px; border-radius: var(--r); border: 1px solid var(--line);
+  background: var(--surface); box-shadow: var(--shadow-lg); font-size: 13.5px;
+  animation: rise .18s ease-out;
+}
+.toast.ok { background: var(--ok-bg); color: var(--ok); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
+.toast.err { background: var(--crit-bg); color: var(--crit); border-color: color-mix(in srgb, var(--crit) 30%, transparent); }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+.demo-note {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px;
+  border: 1px dashed var(--line-strong); border-radius: var(--r);
+  background: var(--surface); color: var(--muted); font-size: 12.5px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .split { grid-template-columns: 1fr; }
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform .2s; box-shadow: var(--shadow-lg); }
+  .sidebar[data-open="1"] { transform: none; }
+  .main { padding-inline-start: 0; padding-block-start: 56px; }
+  .topbar {
+    position: fixed; inset: 0 0 auto 0; z-index: 30; height: 56px;
+    display: flex; align-items: center; gap: 10px; padding: 0 14px;
+    background: var(--surface); border-bottom: 1px solid var(--line);
+  }
+  .topbar-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page { padding: 16px 14px 48px; }
+  .page-title { font-size: 20px; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .map-row { grid-template-columns: 1fr; gap: 8px; }
+  .dtable { display: none; }
+  .mcard { display: flex; flex-direction: column; gap: 10px; }
+}
+@media (max-width: 560px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .tile-value { font-size: 22px; }
+  .toasts { inset-inline: 14px; align-items: stretch; }
+  .toast { max-width: none; }
+}
+</style>
+
+<div class="shell">
+  <header class="topbar">
+    <button class="icon-btn" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <span class="topbar-title" id="topTitle"></span>
+    <button class="icon-btn" data-act="theme" aria-label="สลับโหมดสว่าง/มืด" id="themeBtnM"></button>
+  </header>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20M4 18v-4a8 8 0 0 1 16 0v4M10 6.3V3.5a1.5 1.5 0 0 1 3 0v2.8M15.5 7.2l1.4-2.4M8.5 7.2 7.1 4.8"/></svg>
+      </span>
+      <span>
+        <span class="brand-name">สต๊อกวัสดุก่อสร้าง</span>
+        <span class="brand-sub">Material Stock &amp; Reorder</span>
+      </span>
+    </div>
+
+    <div style="padding:0 12px 12px"><div id="siteSwitch"></div></div>
+
+    <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
+
+    <div class="side-foot">
+      <span class="side-mail">demo@example.com</span>
+      <button class="icon-btn" data-act="theme" aria-label="สลับโหมดสว่าง/มืด" id="themeBtn"></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="page" id="page"></div>
+  </main>
+</div>
+
+<div id="overlay"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+const SEED = {"sites":[{"id":"site-1","name":"โครงการบ้านสวนพระราม 2","location":"สมุทรปราการ","code":"PRJ-2026-01"},{"id":"site-2","name":"คอนโดสุขุมวิท 71","location":"กรุงเทพมหานคร","code":"PRJ-2026-02"}],"suppliers":[{"id":"sup-1-1","site_id":"site-1","name":"คิวคอน","contact":null,"email":null,"phone":null},{"id":"sup-1-2","site_id":"site-1","name":"จระเข้","contact":null,"email":null,"phone":null},{"id":"sup-1-3","site_id":"site-1","name":"ซีแพค โมเนีย","contact":null,"email":null,"phone":null},{"id":"sup-1-4","site_id":"site-1","name":"ทาทา สตีล","contact":null,"email":null,"phone":null},{"id":"sup-1-5","site_id":"site-1","name":"ทีพีไอ โพลีน","contact":null,"email":null,"phone":null},{"id":"sup-1-6","site_id":"site-1","name":"ทีโอเอ","contact":null,"email":null,"phone":null},{"id":"sup-1-7","site_id":"site-1","name":"ท่อน้ำไทย","contact":null,"email":null,"phone":null},{"id":"sup-1-8","site_id":"site-1","name":"ร้านวัสดุรุ่งเรือง","contact":null,"email":null,"phone":null},{"id":"sup-1-9","site_id":"site-1","name":"ศิลาทองขนส่ง","contact":null,"email":null,"phone":null},{"id":"sup-1-10","site_id":"site-1","name":"โรงอิฐบ้านหม้อ","contact":null,"email":null,"phone":null},{"id":"sup-1-11","site_id":"site-1","name":"ไม้เจริญพาณิชย์","contact":null,"email":null,"phone":null},{"id":"sup-2-1","site_id":"site-2","name":"เอสซีจี ซิเมนต์","contact":null,"email":null,"phone":null},{"id":"sup-2-2","site_id":"site-2","name":"บางกอกสตีล","contact":null,"email":null,"phone":null},{"id":"sup-2-3","site_id":"site-2","name":"ไทยเซรามิค","contact":null,"email":null,"phone":null},{"id":"sup-2-4","site_id":"site-2","name":"อลูมิเนียมสยาม","contact":null,"email":null,"phone":null},{"id":"sup-2-5","site_id":"site-2","name":"ไฟฟ้าเจริญกิจ","contact":null,"email":null,"phone":null}],"materials":[{"id":"mat-1-1","site_id":"site-1","code":"MAT-014","name":"กระเบื้องหลังคาซีแพค","unit":"แผ่น","category":"หลังคา","qty_on_hand":980,"reorder_point":600,"usage_rate_per_day":45,"unit_price":32,"lead_time_days":14,"min_order_qty":200,"supplier_id":"sup-1-3"},{"id":"mat-1-2","site_id":"site-1","code":"MAT-010","name":"ตะปูคอนกรีต 2 นิ้ว","unit":"กก.","category":"อุปกรณ์","qty_on_hand":64,"reorder_point":40,"usage_rate_per_day":4,"unit_price":55,"lead_time_days":2,"min_order_qty":20,"supplier_id":"sup-1-8"},{"id":"mat-1-3","site_id":"site-1","code":"MAT-005","name":"ทรายหยาบ","unit":"คิว","category":"หิน-ทราย","qty_on_hand":18,"reorder_point":15,"usage_rate_per_day":2.5,"unit_price":520,"lead_time_days":3,"min_order_qty":10,"supplier_id":"sup-1-9"},{"id":"mat-1-4","site_id":"site-1","code":"MAT-012","name":"ท่อ PVC 4 นิ้ว ชั้น 8.5","unit":"เส้น","category":"ประปา","qty_on_hand":56,"reorder_point":50,"usage_rate_per_day":3,"unit_price":340,"lead_time_days":7,"min_order_qty":20,"supplier_id":"sup-1-7"},{"id":"mat-1-5","site_id":"site-1","code":"MAT-015","name":"ปูนกาวซีเมนต์","unit":"ถุง","category":"ปูน","qty_on_hand":70,"reorder_point":80,"usage_rate_per_day":7,"unit_price":178,"lead_time_days":5,"min_order_qty":30,"supplier_id":"sup-1-2"},{"id":"mat-1-6","site_id":"site-1","code":"MAT-001","name":"ปูนซีเมนต์ปอร์ตแลนด์ ประเภท 1","unit":"ถุง","category":"ปูน","qty_on_hand":120,"reorder_point":200,"usage_rate_per_day":15,"unit_price":135,"lead_time_days":5,"min_order_qty":50,"supplier_id":"sup-1-5"},{"id":"mat-1-7","site_id":"site-1","code":"MAT-002","name":"ปูนซีเมนต์ผสม","unit":"ถุง","category":"ปูน","qty_on_hand":340,"reorder_point":150,"usage_rate_per_day":8,"unit_price":128,"lead_time_days":5,"min_order_qty":50,"supplier_id":"sup-1-5"},{"id":"mat-1-8","site_id":"site-1","code":"MAT-011","name":"ลวดผูกเหล็ก","unit":"กก.","category":"อุปกรณ์","qty_on_hand":95,"reorder_point":60,"usage_rate_per_day":6,"unit_price":42,"lead_time_days":2,"min_order_qty":20,"supplier_id":"sup-1-8"},{"id":"mat-1-9","site_id":"site-1","code":"MAT-013","name":"สีรองพื้นปูนเก่า","unit":"ถัง","category":"สี","qty_on_hand":12,"reorder_point":10,"usage_rate_per_day":0.8,"unit_price":1450,"lead_time_days":5,"min_order_qty":5,"supplier_id":"sup-1-6"},{"id":"mat-1-10","site_id":"site-1","code":"MAT-006","name":"หินคลุก","unit":"คิว","category":"หิน-ทราย","qty_on_hand":42,"reorder_point":20,"usage_rate_per_day":3,"unit_price":480,"lead_time_days":3,"min_order_qty":10,"supplier_id":"sup-1-9"},{"id":"mat-1-11","site_id":"site-1","code":"MAT-008","name":"อิฐมวลเบา 7.5 ซม.","unit":"ก้อน","category":"อิฐ-บล็อก","qty_on_hand":1800,"reorder_point":800,"usage_rate_per_day":120,"unit_price":26,"lead_time_days":6,"min_order_qty":500,"supplier_id":"sup-1-1"},{"id":"mat-1-12","site_id":"site-1","code":"MAT-007","name":"อิฐมอญ","unit":"ก้อน","category":"อิฐ-บล็อก","qty_on_hand":4200,"reorder_point":5000,"usage_rate_per_day":400,"unit_price":2.4,"lead_time_days":4,"min_order_qty":2000,"supplier_id":"sup-1-10"},{"id":"mat-1-13","site_id":"site-1","code":"MAT-004","name":"เหล็กข้ออ้อย DB12 ยาว 10 ม.","unit":"เส้น","category":"เหล็ก","qty_on_hand":240,"reorder_point":250,"usage_rate_per_day":18,"unit_price":215,"lead_time_days":7,"min_order_qty":100,"supplier_id":"sup-1-4"},{"id":"mat-1-14","site_id":"site-1","code":"MAT-003","name":"เหล็กเส้นกลม RB9 ยาว 10 ม.","unit":"เส้น","category":"เหล็ก","qty_on_hand":800,"reorder_point":300,"usage_rate_per_day":20,"unit_price":98.5,"lead_time_days":7,"min_order_qty":100,"supplier_id":"sup-1-4"},{"id":"mat-1-15","site_id":"site-1","code":"MAT-009","name":"ไม้แบบ 1x8 นิ้ว","unit":"แผ่น","category":"ไม้","qty_on_hand":310,"reorder_point":200,"usage_rate_per_day":25,"unit_price":185,"lead_time_days":10,"min_order_qty":50,"supplier_id":"sup-1-11"},{"id":"mat-2-1","site_id":"site-2","code":"CD-001","name":"ปูนซีเมนต์ถุง 50 กก.","unit":"ถุง","category":"ปูน","qty_on_hand":260,"reorder_point":300,"usage_rate_per_day":22,"unit_price":132,"lead_time_days":5,"min_order_qty":50,"supplier_id":"sup-2-1"},{"id":"mat-2-2","site_id":"site-2","code":"CD-002","name":"เหล็กข้ออ้อย DB16 ยาว 10 ม.","unit":"เส้น","category":"เหล็ก","qty_on_hand":430,"reorder_point":400,"usage_rate_per_day":26,"unit_price":382,"lead_time_days":7,"min_order_qty":50,"supplier_id":"sup-2-2"},{"id":"mat-2-3","site_id":"site-2","code":"CD-003","name":"เหล็กปลอก RB6","unit":"เส้น","category":"เหล็ก","qty_on_hand":1250,"reorder_point":600,"usage_rate_per_day":40,"unit_price":44,"lead_time_days":7,"min_order_qty":200,"supplier_id":"sup-2-2"},{"id":"mat-2-4","site_id":"site-2","code":"CD-004","name":"กระเบื้องปูพื้น 60x60 ซม.","unit":"กล่อง","category":"กระเบื้อง","qty_on_hand":85,"reorder_point":120,"usage_rate_per_day":9,"unit_price":285,"lead_time_days":10,"min_order_qty":20,"supplier_id":"sup-2-3"},{"id":"mat-2-5","site_id":"site-2","code":"CD-005","name":"กระเบื้องผนังห้องน้ำ","unit":"กล่อง","category":"กระเบื้อง","qty_on_hand":210,"reorder_point":100,"usage_rate_per_day":7,"unit_price":240,"lead_time_days":10,"min_order_qty":20,"supplier_id":"sup-2-3"},{"id":"mat-2-6","site_id":"site-2","code":"CD-006","name":"วงกบอลูมิเนียมสำเร็จรูป","unit":"ชุด","category":"ประตู-หน้าต่าง","qty_on_hand":34,"reorder_point":40,"usage_rate_per_day":2.5,"unit_price":2650,"lead_time_days":21,"min_order_qty":5,"supplier_id":"sup-2-4"},{"id":"mat-2-7","site_id":"site-2","code":"CD-007","name":"สายไฟ THW 2.5 sq.mm.","unit":"ม้วน","category":"ไฟฟ้า","qty_on_hand":48,"reorder_point":30,"usage_rate_per_day":3,"unit_price":1180,"lead_time_days":6,"min_order_qty":5,"supplier_id":"sup-2-5"},{"id":"mat-2-8","site_id":"site-2","code":"CD-008","name":"ท่อร้อยสายไฟ PVC","unit":"เส้น","category":"ไฟฟ้า","qty_on_hand":620,"reorder_point":300,"usage_rate_per_day":24,"unit_price":38,"lead_time_days":6,"min_order_qty":50,"supplier_id":"sup-2-5"},{"id":"mat-2-9","site_id":"site-2","code":"CD-009","name":"ยิปซัมบอร์ด 9 มม.","unit":"แผ่น","category":"ผนัง","qty_on_hand":180,"reorder_point":220,"usage_rate_per_day":16,"unit_price":148,"lead_time_days":8,"min_order_qty":50,"supplier_id":"sup-2-1"},{"id":"mat-2-10","site_id":"site-2","code":"CD-010","name":"โครงคร่าวเหล็กชุบสังกะสี","unit":"เส้น","category":"ผนัง","qty_on_hand":540,"reorder_point":250,"usage_rate_per_day":20,"unit_price":62,"lead_time_days":8,"min_order_qty":100,"supplier_id":"sup-2-2"}],"purchase_orders":[{"id":"po-1-1","site_id":"site-1","po_number":"PO-2608-00002","material_id":"mat-1-4","supplier_id":"sup-1-7","qty_ordered":20,"unit_price":340,"status":"pending","expected_date":"2026-08-23","received_at":null,"note":null,"created_at":"2026-08-18T05:18:02.379248+00:00"},{"id":"po-1-2","site_id":"site-1","po_number":"PO-2608-00005","material_id":"mat-1-5","supplier_id":"sup-1-2","qty_ordered":45,"unit_price":178,"status":"pending","expected_date":"2026-08-23","received_at":null,"note":null,"created_at":"2026-08-18T05:18:02.379248+00:00"},{"id":"po-1-3","site_id":"site-1","po_number":"PO-2608-00008","material_id":"mat-1-6","supplier_id":"sup-1-5","qty_ordered":155,"unit_price":135,"status":"pending","expected_date":"2026-08-23","received_at":null,"note":null,"created_at":"2026-08-18T05:18:02.379248+00:00"},{"id":"po-1-4","site_id":"site-1","po_number":"PO-2608-00011","material_id":"mat-1-12","supplier_id":"sup-1-10","qty_ordered":2400,"unit_price":2.4,"status":"pending","expected_date":"2026-08-23","received_at":null,"note":null,"created_at":"2026-08-18T05:18:02.379248+00:00"},{"id":"po-1-5","site_id":"site-1","po_number":"PO-2608-00012","material_id":"mat-1-12","supplier_id":"sup-1-10","qty_ordered":2400,"unit_price":2.4,"status":"ordered","expected_date":"2026-08-25","received_at":null,"note":null,"created_at":"2026-08-14T05:18:02.379248+00:00"},{"id":"po-1-6","site_id":"site-1","po_number":"PO-2608-00003","material_id":"mat-1-4","supplier_id":"sup-1-7","qty_ordered":20,"unit_price":340,"status":"ordered","expected_date":"2026-08-25","received_at":null,"note":null,"created_at":"2026-08-14T05:18:02.379248+00:00"},{"id":"po-1-7","site_id":"site-1","po_number":"PO-2608-00009","material_id":"mat-1-6","supplier_id":"sup-1-5","qty_ordered":155,"unit_price":135,"status":"ordered","expected_date":"2026-08-25","received_at":null,"note":null,"created_at":"2026-08-14T05:18:02.379248+00:00"},{"id":"po-1-8","site_id":"site-1","po_number":"PO-2608-00006","material_id":"mat-1-5","supplier_id":"sup-1-2","qty_ordered":45,"unit_price":178,"status":"ordered","expected_date":"2026-08-25","received_at":null,"note":null,"created_at":"2026-08-14T05:18:02.379248+00:00"},{"id":"po-1-9","site_id":"site-1","po_number":"PO-2608-00013","material_id":"mat-1-12","supplier_id":"sup-1-10","qty_ordered":2400,"unit_price":2.4,"status":"received","expected_date":"2026-08-16","received_at":"2026-08-17T05:18:02.379248+00:00","note":null,"created_at":"2026-08-09T05:18:02.379248+00:00"},{"id":"po-1-10","site_id":"site-1","po_number":"PO-2608-00007","material_id":"mat-1-5","supplier_id":"sup-1-2","qty_ordered":45,"unit_price":178,"status":"received","expected_date":"2026-08-16","received_at":"2026-08-17T05:18:02.379248+00:00","note":null,"created_at":"2026-08-09T05:18:02.379248+00:00"},{"id":"po-1-11","site_id":"site-1","po_number":"PO-2608-00010","material_id":"mat-1-6","supplier_id":"sup-1-5","qty_ordered":155,"unit_price":135,"status":"received","expected_date":"2026-08-16","received_at":"2026-08-17T05:18:02.379248+00:00","note":null,"created_at":"2026-08-09T05:18:02.379248+00:00"},{"id":"po-1-12","site_id":"site-1","po_number":"PO-2608-00004","material_id":"mat-1-4","supplier_id":"sup-1-7","qty_ordered":20,"unit_price":340,"status":"received","expected_date":"2026-08-16","received_at":"2026-08-17T05:18:02.379248+00:00","note":null,"created_at":"2026-08-09T05:18:02.379248+00:00"},{"id":"po-2-1","site_id":"site-2","po_number":"PO-2608-00101","material_id":"mat-2-4","supplier_id":"sup-2-3","qty_ordered":180,"unit_price":285,"status":"ordered","expected_date":"2026-08-24","received_at":null,"note":null,"created_at":"2026-08-14T12:24:26.292Z"},{"id":"po-2-2","site_id":"site-2","po_number":"PO-2608-00102","material_id":"mat-2-1","supplier_id":"sup-2-1","qty_ordered":330,"unit_price":132,"status":"pending","expected_date":"2026-08-23","received_at":null,"note":null,"created_at":"2026-08-18T12:24:26.292Z"},{"id":"po-2-3","site_id":"site-2","po_number":"PO-2608-00103","material_id":"mat-2-9","supplier_id":"sup-2-1","qty_ordered":300,"unit_price":148,"status":"received","expected_date":"2026-08-15","received_at":"2026-08-16T12:24:26.292Z","note":null,"created_at":"2026-08-07T12:24:26.292Z"}],"usage_logs":[{"site_id":"site-1","material_id":"mat-1-1","qty_used":38.9,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":69.01,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":54.44,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":63.9,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":30.85,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":56.13,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":79.07,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":66.43,"date":"2026-08-01"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":44.49,"date":"2026-07-30"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":63.69,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":54.8,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":23.05,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":54.73,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":64.79,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":74.67,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":48.83,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":27.19,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":36.02,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":38.41,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":68.75,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":49.34,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":68.41,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-1","qty_used":49.38,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":4.58,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":3.56,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":4.24,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":2.83,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":5.15,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":5.58,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":2.76,"date":"2026-08-06"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":6.09,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":6.17,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":2.55,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":4.05,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":1.81,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":3.44,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":4.41,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":6.08,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":2.08,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":3.45,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":5.66,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":4.13,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":6.74,"date":"2026-07-10"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":6.2,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":4.67,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-2","qty_used":3.34,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":4.25,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.47,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.38,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":2.26,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.47,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.11,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":4.19,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.12,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.86,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.58,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.7,"date":"2026-08-01"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.5,"date":"2026-07-30"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.43,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.93,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.29,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":4.42,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.95,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":2.42,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.61,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.08,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.19,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.52,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.79,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":1.52,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-3","qty_used":3.61,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.59,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.11,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.54,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.81,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.78,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.24,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.68,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.25,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.09,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.9,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.8,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.75,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.74,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":5.13,"date":"2026-08-01"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.04,"date":"2026-07-31"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":1.28,"date":"2026-07-30"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.59,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":1.99,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.4,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.34,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.03,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.96,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.55,"date":"2026-07-21"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.9,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.06,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.53,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":1.87,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":3.71,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.74,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":2.71,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-4","qty_used":4.91,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":8.05,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":4.89,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":2.99,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":6.59,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":9.46,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":11.99,"date":"2026-08-06"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":3.14,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":4.86,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":12.08,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":6.57,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":4.58,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":2.82,"date":"2026-07-21"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":4.54,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":11.22,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":11.94,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":3.87,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":10.95,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":8.83,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":7.03,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":12.34,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":10.86,"date":"2026-07-10"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":5.15,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":3.94,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-5","qty_used":8.31,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":14.94,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":26.8,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":16.65,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":12.15,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":26.12,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":14.35,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":21.58,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":11.99,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":21.31,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":12.37,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":19.6,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":9.47,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":20.81,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":16.82,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":11.17,"date":"2026-08-01"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":25.25,"date":"2026-07-31"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":15.02,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":13.2,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":24.3,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":9.25,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":19.8,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":20.1,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":8.03,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":23.49,"date":"2026-07-12"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":7.06,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":25.23,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":9.99,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":15.3,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-6","qty_used":7.15,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":10.8,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":13.91,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":8.44,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":3.56,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":7.16,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":11.65,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":9.09,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":3.75,"date":"2026-08-06"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":7.51,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":5.8,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":13.36,"date":"2026-08-01"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":5.92,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":4.01,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":4.96,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":3.87,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":9.12,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":6.44,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":10.36,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":8.41,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":11.82,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":11.68,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":6.79,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-7","qty_used":6.3,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":5.05,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":9.92,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":3.63,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":3.49,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":8.52,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":5.79,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":6.97,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":9.41,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":5.02,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":9.6,"date":"2026-07-31"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":5.1,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":5.24,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":5.04,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":4.79,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":9.15,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":10.55,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":8.25,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":6.55,"date":"2026-07-21"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":9.33,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":3.35,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":6.68,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":6.26,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":4.89,"date":"2026-07-12"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":6.36,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":9.84,"date":"2026-07-10"},{"site_id":"site-1","material_id":"mat-1-8","qty_used":3.17,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.92,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.36,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.1,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.78,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.45,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.05,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.77,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.59,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.43,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.03,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.42,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.46,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.18,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.12,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.51,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.71,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.47,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.41,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.35,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.68,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.13,"date":"2026-07-10"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.04,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":1.16,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-9","qty_used":0.43,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.84,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":3.52,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":3.58,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.63,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":4.66,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":3.46,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":1.71,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.29,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":4.52,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":3.44,"date":"2026-07-26"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":4.02,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.77,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":3.4,"date":"2026-07-21"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":1.22,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.65,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":4.77,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":1.31,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.33,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":4.66,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-10","qty_used":2.89,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":144.27,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":99.31,"date":"2026-08-17"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":105.74,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":204.39,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":132.47,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":205.28,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":167.65,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":172.02,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":207.08,"date":"2026-07-31"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":163.63,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":108.3,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":150.07,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":178.41,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":62.93,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":123.15,"date":"2026-07-21"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":186.48,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":159.26,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":86.97,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":189.25,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":74.24,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":138.65,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":58.52,"date":"2026-07-12"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":125.44,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":174.45,"date":"2026-07-10"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":163.98,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":149.16,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-11","qty_used":168.76,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":497.11,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":508.68,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":486.59,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":548.58,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":596.99,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":574.38,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":621.72,"date":"2026-08-06"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":195.8,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":167.73,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":615.88,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":478.35,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":393.43,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":321.98,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":406.37,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":568.56,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":518.29,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":524.06,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":474.77,"date":"2026-07-12"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":496.55,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":223.28,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-12","qty_used":203.9,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":27.84,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":11.87,"date":"2026-08-16"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":30.73,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":9.41,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":27.59,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":10.72,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":28.86,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":10.51,"date":"2026-08-06"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":14.93,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":11.58,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":21.35,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":11.6,"date":"2026-07-30"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":12.73,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":24.97,"date":"2026-07-22"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":18.02,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":13.77,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":12.65,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":9.37,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":28.66,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":23.43,"date":"2026-07-12"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":14.43,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":24.73,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":22.37,"date":"2026-07-07"},{"site_id":"site-1","material_id":"mat-1-13","qty_used":14.82,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":11.29,"date":"2026-08-18"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":27.63,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":27.52,"date":"2026-08-14"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":27.35,"date":"2026-08-13"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":17.29,"date":"2026-08-12"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":29.22,"date":"2026-08-11"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":18.73,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":10.78,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":26.02,"date":"2026-08-08"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":14.72,"date":"2026-08-07"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":23.73,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":30.48,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":12.31,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":11.2,"date":"2026-08-02"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":29.1,"date":"2026-07-30"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":21.18,"date":"2026-07-29"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":31.76,"date":"2026-07-24"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":35.99,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":23.67,"date":"2026-07-20"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":20.91,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":21,"date":"2026-07-17"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":28.91,"date":"2026-07-16"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":15.65,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":13.99,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":14.76,"date":"2026-07-12"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":28.45,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":17.5,"date":"2026-07-10"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":23.17,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":9.09,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-14","qty_used":13.83,"date":"2026-07-05"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":15.96,"date":"2026-08-15"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":17,"date":"2026-08-10"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":20.8,"date":"2026-08-09"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":31.05,"date":"2026-08-05"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":38.59,"date":"2026-08-04"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":10.96,"date":"2026-08-03"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":23,"date":"2026-08-01"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":40.72,"date":"2026-07-30"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":25.42,"date":"2026-07-28"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":21.9,"date":"2026-07-27"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":10.03,"date":"2026-07-25"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":15.96,"date":"2026-07-23"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":42.64,"date":"2026-07-21"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":21.17,"date":"2026-07-19"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":24.42,"date":"2026-07-18"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":19.01,"date":"2026-07-15"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":38.56,"date":"2026-07-14"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":16.93,"date":"2026-07-13"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":13.33,"date":"2026-07-11"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":44.66,"date":"2026-07-09"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":22.8,"date":"2026-07-08"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":28.8,"date":"2026-07-06"},{"site_id":"site-1","material_id":"mat-1-15","qty_used":36.4,"date":"2026-07-05"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":18.77,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":37.88,"date":"2026-08-11"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":16.76,"date":"2026-08-10"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":12.41,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":39.15,"date":"2026-08-08"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":28.95,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":30.64,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":35.25,"date":"2026-08-03"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":21.38,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":21.87,"date":"2026-07-29"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":23.57,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":30.8,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":15.11,"date":"2026-07-24"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":30.46,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":21.44,"date":"2026-07-21"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":11.99,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":27.8,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":25.18,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":33.15,"date":"2026-07-16"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":38.54,"date":"2026-07-15"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":29.21,"date":"2026-07-14"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":37.14,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":28.06,"date":"2026-07-06"},{"site_id":"site-2","material_id":"mat-2-1","qty_used":36.49,"date":"2026-07-05"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":32.85,"date":"2026-08-17"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":36.37,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":13.86,"date":"2026-08-15"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":26.02,"date":"2026-08-11"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":43.67,"date":"2026-08-10"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":12.89,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":43.77,"date":"2026-08-07"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":27.23,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":36.9,"date":"2026-08-04"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":40.46,"date":"2026-08-01"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":36.1,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":18.98,"date":"2026-07-29"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":44.8,"date":"2026-07-28"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":19.48,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":36.41,"date":"2026-07-26"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":22.56,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":22.89,"date":"2026-07-24"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":16.26,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":42.37,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":13.27,"date":"2026-07-15"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":22.15,"date":"2026-07-13"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":22.14,"date":"2026-07-12"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":15.5,"date":"2026-07-11"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":20.63,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":31.99,"date":"2026-07-09"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":12.03,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":32.62,"date":"2026-07-07"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":19.33,"date":"2026-07-06"},{"site_id":"site-2","material_id":"mat-2-2","qty_used":18.22,"date":"2026-07-05"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":35.76,"date":"2026-08-17"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":41.63,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":45.34,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":33.85,"date":"2026-08-10"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":36.36,"date":"2026-08-08"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":34.6,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":35.41,"date":"2026-08-03"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":42.58,"date":"2026-08-01"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":39.55,"date":"2026-07-31"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":44.37,"date":"2026-07-28"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":59.94,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":29.77,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":52.75,"date":"2026-07-24"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":25.8,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":19.69,"date":"2026-07-22"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":28.43,"date":"2026-07-21"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":54.74,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":46.54,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":29.43,"date":"2026-07-15"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":71.64,"date":"2026-07-14"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":32.1,"date":"2026-07-12"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":60.4,"date":"2026-07-11"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":57.1,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-3","qty_used":31.78,"date":"2026-07-09"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":12.34,"date":"2026-08-18"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":11.04,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":5.19,"date":"2026-08-13"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":12.04,"date":"2026-08-11"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":10.33,"date":"2026-08-07"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":16.04,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":8.66,"date":"2026-08-03"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":4.09,"date":"2026-07-31"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":9.68,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":4.83,"date":"2026-07-29"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":15.61,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":15.3,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":4.81,"date":"2026-07-24"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":4.62,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":8.51,"date":"2026-07-22"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":13.92,"date":"2026-07-21"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":8.6,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":12.04,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":14.6,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":7.74,"date":"2026-07-17"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":7.61,"date":"2026-07-16"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":4.12,"date":"2026-07-14"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":13.84,"date":"2026-07-13"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":13.19,"date":"2026-07-11"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":11.45,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":11.1,"date":"2026-07-09"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":8.65,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":16.12,"date":"2026-07-07"},{"site_id":"site-2","material_id":"mat-2-4","qty_used":13.51,"date":"2026-07-05"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":11.62,"date":"2026-08-18"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":5.92,"date":"2026-08-17"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":5.59,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":6.11,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":7.87,"date":"2026-08-10"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":11.81,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":7.2,"date":"2026-08-08"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":10.08,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":7.6,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":4.76,"date":"2026-08-04"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":8.65,"date":"2026-08-03"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":9.89,"date":"2026-07-31"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":5.25,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":9.48,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":11.75,"date":"2026-07-26"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":8.9,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":9.33,"date":"2026-07-22"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":11.27,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":5.85,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":9.88,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":4.46,"date":"2026-07-13"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":6.92,"date":"2026-07-11"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":3.36,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":5,"date":"2026-07-09"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":5.09,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":11.92,"date":"2026-07-07"},{"site_id":"site-2","material_id":"mat-2-5","qty_used":4.59,"date":"2026-07-06"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":4.23,"date":"2026-08-18"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":4.48,"date":"2026-08-17"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":4.01,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":3.35,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":3.54,"date":"2026-08-07"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":4.2,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":1.34,"date":"2026-08-02"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":1.31,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":1.8,"date":"2026-07-28"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":3.05,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":4.09,"date":"2026-07-26"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":2.18,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":2.08,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":2.26,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":3.84,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-6","qty_used":4.05,"date":"2026-07-05"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.85,"date":"2026-08-18"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.62,"date":"2026-08-17"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.06,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.65,"date":"2026-08-15"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.06,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":3.39,"date":"2026-08-12"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.69,"date":"2026-08-11"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.33,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.8,"date":"2026-08-07"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.68,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.27,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.02,"date":"2026-08-02"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.9,"date":"2026-08-01"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.96,"date":"2026-07-31"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.35,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.54,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.69,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.01,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.44,"date":"2026-07-22"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.81,"date":"2026-07-21"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":3.99,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.34,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":3.93,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.78,"date":"2026-07-16"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.29,"date":"2026-07-14"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":1.57,"date":"2026-07-12"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":3.53,"date":"2026-07-11"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":2.93,"date":"2026-07-07"},{"site_id":"site-2","material_id":"mat-2-7","qty_used":4.92,"date":"2026-07-05"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":42.16,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":27.21,"date":"2026-08-11"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":15.31,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":16.06,"date":"2026-08-08"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":18.95,"date":"2026-08-07"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":33.17,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":22.37,"date":"2026-08-01"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":25.34,"date":"2026-07-30"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":11.26,"date":"2026-07-29"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":26.26,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":39.9,"date":"2026-07-26"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":19.71,"date":"2026-07-24"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":28.42,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":23.71,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":36.53,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":14.78,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":43.06,"date":"2026-07-15"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":18.45,"date":"2026-07-14"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":34.06,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-8","qty_used":38.47,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":13.93,"date":"2026-08-17"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":24.38,"date":"2026-08-16"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":7.96,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":7.97,"date":"2026-08-13"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":7.22,"date":"2026-08-10"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":15.71,"date":"2026-08-06"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":12.78,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":13.19,"date":"2026-08-03"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":25.64,"date":"2026-07-28"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":24.43,"date":"2026-07-26"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":16.54,"date":"2026-07-23"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":14.13,"date":"2026-07-22"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":13.88,"date":"2026-07-20"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":25.13,"date":"2026-07-18"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":22.29,"date":"2026-07-16"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":6.45,"date":"2026-07-15"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":19.23,"date":"2026-07-13"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":15.41,"date":"2026-07-11"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":20.16,"date":"2026-07-10"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":6.68,"date":"2026-07-09"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":12.53,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-9","qty_used":18.71,"date":"2026-07-07"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":21.83,"date":"2026-08-15"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":19.2,"date":"2026-08-14"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":10.58,"date":"2026-08-13"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":28.08,"date":"2026-08-09"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":13.28,"date":"2026-08-08"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":31.09,"date":"2026-08-07"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":29.01,"date":"2026-08-05"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":25.38,"date":"2026-08-04"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":17.13,"date":"2026-08-03"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":25.17,"date":"2026-08-02"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":11.19,"date":"2026-07-29"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":25.86,"date":"2026-07-27"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":12.95,"date":"2026-07-26"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":16.13,"date":"2026-07-25"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":21.7,"date":"2026-07-24"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":13.55,"date":"2026-07-22"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":10.8,"date":"2026-07-19"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":15.08,"date":"2026-07-17"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":31.32,"date":"2026-07-16"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":30.02,"date":"2026-07-15"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":13.87,"date":"2026-07-14"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":18.01,"date":"2026-07-12"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":28.51,"date":"2026-07-08"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":34.37,"date":"2026-07-07"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":34.6,"date":"2026-07-06"},{"site_id":"site-2","material_id":"mat-2-10","qty_used":14.44,"date":"2026-07-05"}],"alert_settings":{"site-1":{"enabled":true,"recipient_emails":["purchasing@example.com","site-manager@example.com"],"trigger_mode":"both","days_threshold":7,"cooldown_hours":24,"last_sent_at":null},"site-2":{"enabled":false,"recipient_emails":[],"trigger_mode":"reorder_point","days_threshold":7,"cooldown_hours":24,"last_sent_at":null}}};
+const SAMPLE_CSV = "รหัสวัสดุ,ชื่อวัสดุ,หมวดหมู่,หน่วย,จำนวนคงเหลือ,จุดสั่งซื้อ,อัตราการใช้ต่อวัน,ราคาต่อหน่วย,ซัพพลายเออร์,ระยะเวลารอของ,จำนวนสั่งขั้นต่ำ\nMAT-001,ปูนซีเมนต์ปอร์ตแลนด์ ประเภท 1,ปูน,ถุง,120,200,15,135,ทีพีไอ โพลีน,5,50\nMAT-002,ปูนซีเมนต์ผสม,ปูน,ถุง,340,150,8,128,ทีพีไอ โพลีน,5,50\nMAT-003,เหล็กเส้นกลม RB9 ยาว 10 ม.,เหล็ก,เส้น,800,300,20,98.5,ทาทา สตีล,7,100\nMAT-004,เหล็กข้ออ้อย DB12 ยาว 10 ม.,เหล็ก,เส้น,240,250,18,215,ทาทา สตีล,7,100\nMAT-005,ทรายหยาบ,หิน-ทราย,คิว,18,15,2.5,520,ศิลาทองขนส่ง,3,10\nMAT-006,หินคลุก,หิน-ทราย,คิว,42,20,3,480,ศิลาทองขนส่ง,3,10\nMAT-007,อิฐมอญ,อิฐ-บล็อก,ก้อน,4200,5000,400,2.4,โรงอิฐบ้านหม้อ,4,2000\nMAT-008,อิฐมวลเบา 7.5 ซม.,อิฐ-บล็อก,ก้อน,1800,800,120,26,คิวคอน,6,500\nMAT-009,ไม้แบบ 1x8 นิ้ว,ไม้,แผ่น,310,200,25,185,ไม้เจริญพาณิชย์,10,50\nMAT-010,ตะปูคอนกรีต 2 นิ้ว,อุปกรณ์,กก.,64,40,4,55,ร้านวัสดุรุ่งเรือง,2,20\nMAT-011,ลวดผูกเหล็ก,อุปกรณ์,กก.,95,60,6,42,ร้านวัสดุรุ่งเรือง,2,20\nMAT-012,ท่อ PVC 4 นิ้ว ชั้น 8.5,ประปา,เส้น,56,50,3,340,ท่อน้ำไทย,7,20\nMAT-013,สีรองพื้นปูนเก่า,สี,ถัง,12,10,0.8,1450,ทีโอเอ,5,5\nMAT-014,กระเบื้องหลังคาซีแพค,หลังคา,แผ่น,980,600,45,32,ซีแพค โมเนีย,14,200\nMAT-015,ปูนกาวซีเมนต์,ปูน,ถุง,70,80,7,178,จระเข้,5,30\n";
+/* =============================================================================
+   Prototype ระบบจัดการสต๊อกวัสดุก่อสร้าง
+   ทำงานในเบราว์เซอร์ล้วน ๆ ข้อมูลเก็บในหน่วยความจำ (รีเฟรชแล้วกลับค่าเริ่มต้น)
+   สูตรคำนวณทั้งหมดตรงกับ view material_status ใน PostgreSQL ของแอปจริง
+   ============================================================================= */
+"use strict";
+
+const DB = structuredClone(SEED);
+let siteId = DB.sites[0].id;
+let route = "dashboard";
+
+/* ---------- สูตรคำนวณ (ตรงกับ src/lib/domain.ts) ---------- */
+const daysToStockout = (qty, rate) =>
+  !rate || rate <= 0 ? null : Math.round((qty / rate) * 10) / 10;
+
+function materialStatus(m) {
+  const lead = Math.max(m.lead_time_days ?? 7, 1);
+  if (m.qty_on_hand <= m.reorder_point) return "critical";
+  if (m.reorder_point > 0 && m.qty_on_hand <= m.reorder_point * 1.25) return "low";
+  const d = daysToStockout(m.qty_on_hand, m.usage_rate_per_day);
+  return d !== null && d <= lead ? "low" : "ok";
+}
+
+function suggestedOrderQty(m, openPo) {
+  const target = m.reorder_point + m.usage_rate_per_day * (m.lead_time_days ?? 7);
+  const available = m.qty_on_hand + (openPo || 0);
+  if (available >= target) return 0;
+  return Math.max(Math.ceil(target - available), m.min_order_qty || 0);
+}
+
+/* ---------- ตัวเลือกข้อมูล ---------- */
+const site = () => DB.sites.find((s) => s.id === siteId);
+const suppliersOf = () => DB.suppliers.filter((s) => s.site_id === siteId).sort(byName);
+const byName = (a, b) => a.name.localeCompare(b.name, "th");
+
+function openPoQty(materialId) {
+  return DB.purchase_orders
+    .filter((p) => p.material_id === materialId && (p.status === "pending" || p.status === "ordered"))
+    .reduce((sum, p) => sum + p.qty_ordered, 0);
+}
+
+/** วัสดุของไซต์ปัจจุบัน พร้อมค่าที่คำนวณแล้ว — เทียบเท่า view material_status */
+function materialRows() {
+  return DB.materials
+    .filter((m) => m.site_id === siteId)
+    .map((m) => {
+      const openPo = openPoQty(m.id);
+      const supplier = DB.suppliers.find((s) => s.id === m.supplier_id);
+      return {
+        ...m,
+        supplier_name: supplier ? supplier.name : null,
+        open_po_qty: openPo,
+        days_to_stockout: daysToStockout(m.qty_on_hand, m.usage_rate_per_day),
+        stock_value: Math.round(m.qty_on_hand * m.unit_price * 100) / 100,
+        status: materialStatus(m),
+        suggested_order_qty: suggestedOrderQty(m, openPo),
+      };
+    });
+}
+
+function summary(rows) {
+  return {
+    material_count: rows.length,
+    total_stock_value: rows.reduce((s, m) => s + m.stock_value, 0),
+    critical_count: rows.filter((m) => m.status === "critical").length,
+    low_count: rows.filter((m) => m.status === "low").length,
+    ok_count: rows.filter((m) => m.status === "ok").length,
+    reorder_count: rows.filter((m) => m.suggested_order_qty > 0).length,
+    suggested_order_value: rows.reduce((s, m) => s + m.suggested_order_qty * m.unit_price, 0),
+  };
+}
+
+function poRows() {
+  return DB.purchase_orders
+    .filter((p) => p.site_id === siteId)
+    .map((p) => ({
+      ...p,
+      material: DB.materials.find((m) => m.id === p.material_id) || null,
+      supplier: DB.suppliers.find((s) => s.id === p.supplier_id) || null,
+    }))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+/** มูลค่าที่เบิกใช้ต่อวัน ย้อนหลัง N วัน — เทียบเท่า RPC usage_trend */
+function usageTrend(days) {
+  const price = new Map(DB.materials.map((m) => [m.id, m.unit_price]));
+  const out = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+    const logs = DB.usage_logs.filter((l) => l.site_id === siteId && l.date === date);
+    out.push({
+      date,
+      qty_used: logs.reduce((s, l) => s + l.qty_used, 0),
+      usage_value: logs.reduce((s, l) => s + l.qty_used * (price.get(l.material_id) || 0), 0),
+      entries: logs.length,
+    });
+  }
+  return out;
+}
+
+/** มูลค่าสต๊อกแยกตามหมวดหมู่ — เทียบเท่า RPC stock_value_by_category */
+function valueByCategory(rows) {
+  const map = new Map();
+  for (const m of rows) {
+    const key = (m.category || "").trim() || "ไม่ระบุหมวดหมู่";
+    const prev = map.get(key) || { category: key, stock_value: 0, material_count: 0 };
+    prev.stock_value += m.stock_value;
+    prev.material_count += 1;
+    map.set(key, prev);
+  }
+  return [...map.values()].filter((c) => c.stock_value > 0).sort((a, b) => b.stock_value - a.stock_value);
+}
+
+/* ---------- การจัดรูปแบบ (ตรงกับ src/lib/format.ts) ---------- */
+const nf = (d) => new Intl.NumberFormat("th-TH", { maximumFractionDigits: d });
+const fmtNum = (v, d = 2) => (v === null || v === undefined || Number.isNaN(v) ? "-" : nf(d).format(v));
+const fmtInt = (v) => fmtNum(v, 0);
+const bahtFmt = new Intl.NumberFormat("th-TH", { style: "currency", currency: "THB", maximumFractionDigits: 0 });
+const fmtBaht = (v) => (v === null || v === undefined || Number.isNaN(v) ? "-" : bahtFmt.format(v));
+function fmtCompact(v) {
+  const a = Math.abs(v);
+  if (a >= 1e6) return "฿" + fmtNum(v / 1e6, 1) + " ล้าน";
+  if (a >= 1e4) return "฿" + fmtNum(v / 1e3, 0) + " พัน";
+  return bahtFmt.format(v);
+}
+const fmtDate = (v) =>
+  !v ? "-" : new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short", year: "numeric" }).format(new Date(v));
+const fmtDays = (d) => (d === null || d === undefined ? "ไม่มีการใช้งาน" : d <= 0 ? "หมดแล้ว" : fmtNum(d, 1) + " วัน");
+const today = () => new Date().toISOString().slice(0, 10);
+
+const STATUS_LABEL = { ok: "ปกติ", low: "ใกล้หมด", critical: "วิกฤต" };
+const STATUS_CLASS = { ok: "ok", low: "low", critical: "crit" };
+const STATUS_RANK = { critical: 0, low: 1, ok: 2 };
+const PO_LABEL = { pending: "รออนุมัติ", ordered: "สั่งซื้อแล้ว", received: "รับของแล้ว", cancelled: "ยกเลิก" };
+const PO_CLASS = { pending: "low", ordered: "info", received: "ok", cancelled: "mute" };
+
+/* ---------- ตัวช่วยสร้าง HTML ---------- */
+const esc = (s) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const attr = (s) => esc(s);
+const statusBadge = (s) => `<span class="badge ${STATUS_CLASS[s]}">${STATUS_LABEL[s]}</span>`;
+const poBadge = (s) => `<span class="badge plain ${PO_CLASS[s]}">${PO_LABEL[s]}</span>`;
+
+const ICON = {
+  dashboard: '<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',
+  upload: '<path d="M12 15V3M8 7l4-4 4 4M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
+  boxes: '<path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/>',
+  clipboard: '<path d="M9 4h6v3H9zM8 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 12h6M9 16h4"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.5 19l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7.5l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
+  coins: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+  alert: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  download: '<path d="M12 3v12M8 11l4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  printer: '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/>',
+  refresh: '<path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/>',
+  pencil: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/>',
+  check: '<path d="m20 6-11 11-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  xCircle: '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+  cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>',
+  send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>',
+  package: '<path d="m21 8-9-5-9 5 9 5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+  building: '<path d="M4 21V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v15M16 10h2a2 2 0 0 1 2 2v9M8 8h2M8 12h2M8 16h2M2 21h20"/>',
+  chevron: '<path d="m8 9 4-4 4 4M8 15l4 4 4-4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+  bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M13.7 21a2 2 0 0 1-3.4 0"/>',
+  truck: '<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/>',
+  arrowRight: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  arrowLeft: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  sortNone: '<path d="M8 8l4-4 4 4M8 16l4 4 4-4"/>',
+  sortUp: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  sortDown: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+};
+const icon = (name, size = 18) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[name]}</svg>`;
+
+/* =============================================================================
+   กราฟ — เขียน SVG เอง วัดความกว้างจริงของกล่องก่อนวาด ตัวอักษรจึงคมและ
+   ขนาดคงที่ทุกหน้าจอ (ไม่ยืดตาม viewBox)
+   ============================================================================= */
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+const statusColor = (s) => css(s === "critical" ? "crit" : s === "low" ? "low" : "ok");
+
+/** แท่งแนวนอน ปลายด้านค่ามน 4px ด้านฐานเหลี่ยม เพื่อยึดกับเส้นศูนย์ */
+function barPath(x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, w, h / 2));
+  if (w <= 0.5) return "";
+  return `M${x},${y} H${x + w - rr} Q${x + w},${y} ${x + w},${y + rr} V${y + h - rr} Q${x + w},${y + h} ${x + w - rr},${y + h} H${x} Z`;
+}
+
+const clip = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+
+/* ---------- 1. ระดับสต๊อกเทียบจุดสั่งซื้อ ----------
+   แกน X เป็น % ของจุดสั่งซื้อ ไม่ใช่จำนวนดิบ เพราะวัสดุแต่ละชนิดคนละหน่วยนับ
+   (ถุง/เส้น/คิว/ก้อน) เอาจำนวนดิบมาวางแกนเดียวกันจะเทียบกันไม่ได้            */
+function chartStockVsReorder(width, rows) {
+  const data = rows
+    .filter((m) => m.reorder_point > 0)
+    .map((m) => ({ ...m, percent: Math.round((m.qty_on_hand / m.reorder_point) * 100) }))
+    .sort((a, b) => a.percent - b.percent)
+    .slice(0, 12);
+
+  if (!data.length) {
+    return emptyChart("ยังไม่มีข้อมูลพอจะแสดงกราฟ", "กราฟนี้ต้องการวัสดุที่กำหนดจุดสั่งซื้อไว้มากกว่า 0");
+  }
+
+  const labelW = width < 520 ? 96 : 148;
+  const padR = 52, padT = 26, padB = 30, rowH = 34;
+  const h = padT + data.length * rowH + padB;
+  const plotW = Math.max(width - labelW - padR, 60);
+  const maxPct = Math.max(150, ...data.map((d) => d.percent));
+  const x = (v) => labelW + (v / maxPct) * plotW;
+  const ticks = [];
+  for (let t = 0; t <= maxPct; t += 50) ticks.push(t);
+
+  const grid = css("grid"), axis = css("axis"), muted = css("muted"), ink = css("ink");
+
+  let s = `<svg width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="ระดับสต๊อกเทียบจุดสั่งซื้อ">`;
+  for (const t of ticks) {
+    s += `<line x1="${x(t)}" y1="${padT - 6}" x2="${x(t)}" y2="${h - padB}" stroke="${grid}" stroke-width="1"/>`;
+    s += `<text x="${x(t)}" y="${h - padB + 16}" fill="${muted}" font-size="11" text-anchor="middle">${t}%</text>`;
+  }
+  // เส้นอ้างอิงจุดสั่งซื้อ
+  s += `<line x1="${x(100)}" y1="${padT - 12}" x2="${x(100)}" y2="${h - padB}" stroke="${axis}" stroke-width="1" stroke-dasharray="4 4"/>`;
+  s += `<text x="${x(100)}" y="${padT - 16}" fill="${muted}" font-size="11" text-anchor="middle">จุดสั่งซื้อ</text>`;
+
+  data.forEach((d, i) => {
+    const y = padT + i * rowH + 6, bh = rowH - 14;
+    const c = statusColor(d.status);
+    const w = Math.max(x(d.percent) - labelW, 2);
+    s += `<text x="${labelW - 10}" y="${y + bh / 2 + 4}" fill="${ink}" font-size="12" text-anchor="end">${esc(clip(d.name, width < 520 ? 13 : 20))}</text>`;
+    s += `<path class="bar" d="${barPath(labelW, y, w, bh, 4)}" fill="${c}">`;
+    s += `<title>${esc(d.name)}\nสถานะ: ${STATUS_LABEL[d.status]}\nคงเหลือ ${fmtNum(d.qty_on_hand)} ${esc(d.unit)} · จุดสั่งซื้อ ${fmtNum(d.reorder_point)}\nคิดเป็น ${d.percent}% · จะหมดใน ${fmtDays(d.days_to_stockout)}</title></path>`;
+    s += `<text x="${labelW + w + 7}" y="${y + bh / 2 + 4}" fill="${muted}" font-size="11">${d.percent}%</text>`;
+  });
+  return s + "</svg>";
+}
+
+/* ---------- 2. แนวโน้มการใช้วัสดุย้อนหลัง ----------
+   วัดเป็นมูลค่าที่เบิกใช้ (บาท) ต่อวัน เพราะจำนวนชิ้นข้ามหน่วยนับบวกกันไม่ได้ */
+function chartUsageTrend(width, points) {
+  if (!points.some((p) => p.entries > 0)) {
+    return emptyChart("ยังไม่มีประวัติการเบิกใช้", "บันทึกการเบิกวัสดุจากหน้ารายการวัสดุ แล้วกราฟจะเริ่มแสดงผลที่นี่");
+  }
+  const padL = 66, padR = 12, padT = 14, padB = 28, h = 260;
+  const plotW = Math.max(width - padL - padR, 60);
+  const plotH = h - padT - padB;
+  const max = Math.max(...points.map((p) => p.usage_value), 1);
+  const step = niceStep(max / 4);
+  const top = Math.ceil(max / step) * step;
+  const x = (i) => padL + (i / Math.max(points.length - 1, 1)) * plotW;
+  const y = (v) => padT + plotH - (v / top) * plotH;
+
+  const grid = css("grid"), muted = css("muted"), series = css("series"), surface = css("surface");
+
+  let s = `<svg width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="แนวโน้มมูลค่าการใช้วัสดุรายวัน">`;
+  s += `<defs><linearGradient id="gTrend" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${series}" stop-opacity=".28"/><stop offset="100%" stop-color="${series}" stop-opacity=".02"/></linearGradient></defs>`;
+  for (let v = 0; v <= top + 1e-6; v += step) {
+    s += `<line x1="${padL}" y1="${y(v)}" x2="${padL + plotW}" y2="${y(v)}" stroke="${grid}" stroke-width="1"/>`;
+    s += `<text x="${padL - 8}" y="${y(v) + 4}" fill="${muted}" font-size="11" text-anchor="end">${fmtCompact(v)}</text>`;
+  }
+  const line = points.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.usage_value).toFixed(1)}`).join("");
+  s += `<path d="${line}L${x(points.length - 1)},${y(0)}L${padL},${y(0)}Z" fill="url(#gTrend)"/>`;
+  s += `<path d="${line}" fill="none" stroke="${series}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  const every = Math.max(1, Math.ceil(points.length / (width < 520 ? 4 : 8)));
+  const lastIdx = points.length - 1;
+  // เว้นขีดที่อยู่ใกล้ขีดสุดท้ายเกินไป ป้ายวันที่จะได้ไม่ทับกัน
+  const tickIdx = [];
+  for (let k = 0; k <= lastIdx; k += every) if (lastIdx - k >= every * 0.7) tickIdx.push(k);
+  tickIdx.push(lastIdx);
+  for (const k of tickIdx) {
+    const label = new Intl.DateTimeFormat("th-TH", { day: "numeric", month: "short" }).format(new Date(points[k].date));
+    s += `<text x="${x(k)}" y="${h - 8}" fill="${muted}" font-size="11" text-anchor="middle">${label}</text>`;
+  }
+  // จุดล่าสุดเน้นไว้ให้เห็นปลายเส้น
+  s += `<circle cx="${x(lastIdx)}" cy="${y(points[lastIdx].usage_value)}" r="4.5" fill="${series}" stroke="${surface}" stroke-width="2"/>`;
+  // แถบรับเมาส์รายวัน สำหรับ crosshair + tooltip
+  points.forEach((p, i) => {
+    const bw = plotW / Math.max(points.length - 1, 1);
+    s += `<rect class="hit" x="${x(i) - bw / 2}" y="${padT}" width="${bw}" height="${plotH}" fill="transparent"
+      data-tip="${attr(fmtDate(p.date) + " · มูลค่าที่เบิกใช้ " + fmtBaht(p.usage_value) + " · " + p.entries + " รายการ")}"
+      data-cx="${x(i)}" data-cy="${y(p.usage_value)}"></rect>`;
+  });
+  s += `<line id="crosshair" x1="0" y1="${padT}" x2="0" y2="${padT + plotH}" stroke="${css("axis")}" stroke-width="1" stroke-dasharray="4 4" opacity="0"/>`;
+  return s + "</svg>";
+}
+
+/* ---------- 3. มูลค่าสต๊อกตามหมวดหมู่ — ขนาดเดียว (บาท) เทียบกันตรง ๆ ได้ ---------- */
+function chartValueByCategory(width, cats) {
+  const data = cats.slice(0, 8);
+  if (!data.length) return emptyChart("ยังไม่มีมูลค่าสต๊อก", "เพิ่มราคาต่อหน่วยให้วัสดุ เพื่อให้ระบบคำนวณมูลค่าได้");
+
+  const labelW = width < 520 ? 92 : 118, padR = 68, padT = 10, padB = 28, rowH = 36;
+  const h = padT + data.length * rowH + padB;
+  const plotW = Math.max(width - labelW - padR, 60);
+  const max = Math.max(...data.map((d) => d.stock_value), 1);
+  const step = niceStep(max / 3);
+  const top = Math.ceil(max / step) * step;
+  const x = (v) => labelW + (v / top) * plotW;
+  const grid = css("grid"), muted = css("muted"), ink = css("ink"), series = css("series");
+
+  let s = `<svg width="${width}" height="${h}" viewBox="0 0 ${width} ${h}" role="img" aria-label="มูลค่าสต๊อกตามหมวดหมู่">`;
+  for (let v = 0; v <= top + 1e-6; v += step) {
+    s += `<line x1="${x(v)}" y1="${padT}" x2="${x(v)}" y2="${h - padB}" stroke="${grid}" stroke-width="1"/>`;
+    s += `<text x="${x(v)}" y="${h - padB + 16}" fill="${muted}" font-size="11" text-anchor="middle">${fmtCompact(v)}</text>`;
+  }
+  data.forEach((d, i) => {
+    const y = padT + i * rowH + 7, bh = rowH - 16;
+    const w = Math.max(x(d.stock_value) - labelW, 2);
+    s += `<text x="${labelW - 10}" y="${y + bh / 2 + 4}" fill="${ink}" font-size="12" text-anchor="end">${esc(clip(d.category, width < 520 ? 11 : 15))}</text>`;
+    s += `<path class="bar" d="${barPath(labelW, y, w, bh, 4)}" fill="${series}">`;
+    s += `<title>${esc(d.category)}\nมูลค่าสต๊อก ${fmtBaht(d.stock_value)}\nวัสดุ ${fmtInt(d.material_count)} รายการ</title></path>`;
+    s += `<text x="${labelW + w + 7}" y="${y + bh / 2 + 4}" fill="${muted}" font-size="11">${fmtCompact(d.stock_value)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+function niceStep(raw) {
+  const pow = Math.pow(10, Math.floor(Math.log10(Math.max(raw, 1))));
+  const n = raw / pow;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow;
+}
+
+const emptyChart = (title, desc) =>
+  `<div class="empty"><span class="empty-title">${esc(title)}</span><span class="empty-desc">${esc(desc)}</span></div>`;
+
+/** วาดกราฟทั้งหมดใหม่ตามความกว้างจริงของกล่อง */
+function renderCharts() {
+  for (const box of document.querySelectorAll("[data-chart]")) {
+    const w = Math.max(Math.floor(box.clientWidth), 240);
+    const rows = materialRows();
+    let html = "";
+    if (box.dataset.chart === "stock") html = chartStockVsReorder(w, rows);
+    else if (box.dataset.chart === "trend") html = chartUsageTrend(w, usageTrend(30));
+    else if (box.dataset.chart === "value") html = chartValueByCategory(w, valueByCategory(rows));
+    box.innerHTML = html;
+  }
+}
+
+/* =============================================================================
+   สถานะหน้าจอ + การเรนเดอร์แต่ละหน้า
+   ============================================================================= */
+const ui = {
+  matSearch: "", matStatus: "all", matSupplier: "all", matCategory: "all",
+  matSort: { key: "status", dir: "asc" }, matSel: new Set(),
+  poSearch: "", poStatus: "all",
+  imp: { step: "upload", fileName: "", headers: [], rows: [], mapping: {}, mode: "upsert", summary: null, busy: false },
+  reorderSel: new Set(), reorderQty: {}, reorderDate: "",
+  siteMenu: false, editing: null,
+};
+
+const NAV = [
+  { id: "dashboard", label: "แดชบอร์ด", icon: "dashboard" },
+  { id: "import", label: "นำเข้าข้อมูล", icon: "upload" },
+  { id: "materials", label: "รายการวัสดุ", icon: "boxes" },
+  { id: "orders", label: "ใบสั่งซื้อ", icon: "clipboard" },
+  { id: "settings", label: "ตั้งค่า", icon: "settings" },
+];
+
+/* ---------- โครงหน้าจอ ---------- */
+function renderShell() {
+  const s = site();
+  const reorderCount = materialRows().filter((m) => m.suggested_order_qty > 0).length;
+
+  document.getElementById("nav").innerHTML = NAV.map((n) => `
+    <button class="nav-item" data-nav="${n.id}" ${route === n.id ? 'aria-current="page"' : ""}>
+      ${icon(n.icon)}<span>${n.label}</span>
+      ${n.id === "orders" && reorderCount ? `<span class="nav-count num">${reorderCount}</span>` : ""}
+    </button>`).join("");
+
+  document.getElementById("siteSwitch").innerHTML = `
+    <button class="tile" data-act="site-menu" style="padding:9px 11px;display:flex;align-items:center;gap:10px;box-shadow:none"
+            aria-haspopup="listbox" aria-expanded="${ui.siteMenu}">
+      <span class="brand-mark" style="width:32px;height:32px;border-radius:9px;background:var(--primary);color:var(--on-primary)">${icon("building", 16)}</span>
+      <span style="min-width:0;flex:1;text-align:start">
+        <span class="trunc" style="max-width:130px;font-weight:500;font-size:13.5px">${esc(s.name)}</span>
+        <span class="trunc" style="max-width:130px;font-size:11.5px;color:var(--muted)">${esc(s.location || "ไม่ได้ระบุสถานที่")}</span>
+      </span>
+      <span style="color:var(--muted);flex:none">${icon("chevron", 15)}</span>
+    </button>
+    ${ui.siteMenu ? `
+    <div role="listbox" class="card" style="margin-top:6px;padding:6px">
+      ${DB.sites.map((x) => `
+        <button class="nav-item" role="option" aria-selected="${x.id === siteId}" data-site="${x.id}" style="gap:8px">
+          <span style="color:${x.id === siteId ? "var(--ink)" : "transparent"}">${icon("check", 15)}</span>
+          <span style="min-width:0;text-align:start">
+            <span class="trunc" style="max-width:150px;color:var(--ink)">${esc(x.name)}</span>
+            <span class="trunc" style="max-width:150px;font-size:11.5px">${esc(x.location || "")}</span>
+          </span>
+        </button>`).join("")}
+    </div>` : ""}`;
+
+  document.getElementById("topTitle").textContent = s.name;
+  const themeIcon = currentTheme() === "dark" ? icon("sun", 17) : icon("moon", 17);
+  document.getElementById("themeBtn").innerHTML = themeIcon;
+  document.getElementById("themeBtnM").innerHTML = themeIcon;
+}
+
+/* ---------- แดชบอร์ด ---------- */
+function pageDashboard() {
+  const rows = materialRows();
+  const sum = summary(rows);
+  const s = site();
+
+  if (!rows.length) {
+    return head("แดชบอร์ด", `${s.name}${s.location ? " · " + s.location : ""}`) + `
+      <div class="card">${emptyState("boxes", "ยังไม่มีวัสดุในไซต์งานนี้",
+        "เริ่มด้วยการนำเข้ารายการวัสดุจากไฟล์ Excel หรือ CSV ที่คุณใช้อยู่แล้ว",
+        `<button class="btn" data-nav="import">นำเข้าข้อมูลวัสดุ ${icon("arrowRight", 16)}</button>`)}</div>`;
+  }
+
+  const needsOrder = rows
+    .filter((m) => m.suggested_order_qty > 0)
+    .sort((a, b) => (STATUS_RANK[a.status] - STATUS_RANK[b.status]) ||
+      ((a.days_to_stockout ?? 1e9) - (b.days_to_stockout ?? 1e9)))
+    .slice(0, 6);
+
+  return head("แดชบอร์ด", `${s.name}${s.location ? " · " + s.location : ""}`,
+      `<button class="btn sec sm" data-nav="import">${icon("upload", 16)} นำเข้าข้อมูล</button>`) + `
+
+  <div class="tiles">
+    ${tile("มูลค่าสต๊อกรวม", fmtBaht(sum.total_stock_value), `จากวัสดุ ${fmtInt(sum.material_count)} รายการ`, "coins")}
+    ${tile("ต้องสั่งซื้อ", fmtInt(sum.reorder_count), `มูลค่าประมาณ ${fmtBaht(sum.suggested_order_value)}`, "clipboard",
+      sum.reorder_count ? "t-low" : "", "orders")}
+    ${tile("วัสดุวิกฤต", fmtInt(sum.critical_count), "ถึงหรือต่ำกว่าจุดสั่งซื้อ", "alert",
+      sum.critical_count ? "t-crit" : "", "materials", "critical")}
+    ${tile("ต้องเฝ้าระวัง", fmtInt(sum.critical_count + sum.low_count), `ปกติ ${fmtInt(sum.ok_count)} รายการ`, "boxes",
+      sum.critical_count + sum.low_count ? "t-low" : "t-ok", "materials", "low")}
+  </div>
+
+  <div class="split">
+    <section class="card">
+      ${cardHead("ระดับสต๊อกเทียบจุดสั่งซื้อ", "แสดงเป็นเปอร์เซ็นต์ของจุดสั่งซื้อ เพื่อเทียบวัสดุที่ใช้หน่วยนับต่างกันได้")}
+      <div class="chart-wrap"><div class="chart" data-chart="stock"></div>
+        <div class="legend">
+          ${["critical", "low", "ok"].map((st) =>
+            `<span><span class="swatch" style="background:var(--${STATUS_CLASS[st]})"></span>${STATUS_LABEL[st]}</span>`).join("")}
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      ${cardHead("ต้องสั่งซื้อ", "เรียงตามความเร่งด่วน",
+        `<button class="btn sec sm" data-nav="orders">ออกใบสั่งซื้อ</button>`)}
+      ${needsOrder.length ? `<ul class="list">${needsOrder.map((m) => `
+        <li style="display:flex;gap:12px;align-items:flex-start">
+          <span style="min-width:0;flex:1">
+            <span class="trunc" style="max-width:100%;font-weight:500">${esc(m.name)}</span>
+            <span style="display:block;font-size:12px;color:var(--muted)">
+              คงเหลือ ${fmtNum(m.qty_on_hand)} ${esc(m.unit)} · หมดใน ${fmtDays(m.days_to_stockout)}
+            </span>
+          </span>
+          <span style="text-align:end;flex:none">
+            ${statusBadge(m.status)}
+            <span style="display:block;margin-top:3px;font-size:12px;color:var(--muted)" class="num">
+              แนะนำสั่ง ${fmtNum(m.suggested_order_qty)} ${esc(m.unit)}
+            </span>
+          </span>
+        </li>`).join("")}</ul>`
+        : emptyState("checkCircle", "สต๊อกเพียงพอทุกรายการ", "ยังไม่มีวัสดุที่ถึงจุดสั่งซื้อ")}
+    </section>
+  </div>
+
+  <div class="split">
+    <section class="card">
+      ${cardHead("แนวโน้มการใช้วัสดุ 30 วันย้อนหลัง", "วัดเป็นมูลค่าที่เบิกใช้ต่อวัน เพราะวัสดุแต่ละชนิดใช้หน่วยนับต่างกัน")}
+      <div class="chart-wrap" style="position:relative"><div class="chart" data-chart="trend"></div></div>
+    </section>
+    <section class="card">
+      ${cardHead("มูลค่าสต๊อกตามหมวดหมู่", "8 หมวดที่มีมูลค่าสูงสุด")}
+      <div class="chart-wrap"><div class="chart" data-chart="value"></div></div>
+    </section>
+  </div>
+
+  <section class="card">
+    ${cardHead("สรุปสถานะทั้งหมด", "ข้อมูลเดียวกับกราฟด้านบนในรูปแบบตาราง",
+      `<button class="btn sec sm" data-nav="materials">ดูรายการทั้งหมด</button>`)}
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>สถานะ</th><th class="end">จำนวนวัสดุ</th><th class="end">มูลค่าสต๊อก</th><th class="end">แนะนำสั่งซื้อ</th>
+        </tr></thead>
+        <tbody>
+          ${["critical", "low", "ok"].map((st) => {
+            const g = rows.filter((m) => m.status === st);
+            const val = g.reduce((a, m) => a + m.stock_value, 0);
+            const ord = g.reduce((a, m) => a + m.suggested_order_qty * m.unit_price, 0);
+            return `<tr><td>${statusBadge(st)}</td>
+              <td class="end num">${fmtInt(g.length)}</td>
+              <td class="end num">${fmtBaht(val)}</td>
+              <td class="end num">${ord > 0 ? fmtBaht(ord) : "-"}</td></tr>`;
+          }).join("")}
+          <tr style="font-weight:500">
+            <td>รวมทั้งหมด</td>
+            <td class="end num">${fmtInt(rows.length)}</td>
+            <td class="end num">${fmtBaht(sum.total_stock_value)}</td>
+            <td class="end num">${fmtBaht(sum.suggested_order_value)}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>`;
+}
+
+/* ---------- รายการวัสดุ ---------- */
+const MAT_COLS = [
+  { key: "name", label: "ชื่อวัสดุ", sortable: true },
+  { key: "unit", label: "หน่วย" },
+  { key: "qty_on_hand", label: "คงเหลือ", sortable: true, end: true, edit: "number" },
+  { key: "reorder_point", label: "จุดสั่งซื้อ", sortable: true, end: true, edit: "number" },
+  { key: "usage_rate_per_day", label: "ใช้/วัน", sortable: true, end: true, edit: "number" },
+  { key: "days_to_stockout", label: "จะหมดใน", sortable: true, end: true },
+  { key: "status", label: "สถานะ", sortable: true },
+  { key: "suggested_order_qty", label: "แนะนำสั่ง", end: true },
+  { key: "unit_price", label: "ราคา/หน่วย", end: true, edit: "number" },
+  { key: "stock_value", label: "มูลค่า", sortable: true, end: true },
+  { key: "supplier_name", label: "ซัพพลายเออร์" },
+];
+
+function filteredMaterials() {
+  const q = ui.matSearch.trim().toLowerCase();
+  let rows = materialRows().filter((m) => {
+    if (ui.matStatus !== "all" && m.status !== ui.matStatus) return false;
+    if (ui.matSupplier !== "all") {
+      if (ui.matSupplier === "none" ? m.supplier_id !== null : m.supplier_id !== ui.matSupplier) return false;
+    }
+    if (ui.matCategory !== "all" && (m.category || "") !== ui.matCategory) return false;
+    if (!q) return true;
+    return [m.name, m.code, m.supplier_name, m.category].some((v) => (v || "").toLowerCase().includes(q));
+  });
+
+  const { key, dir } = ui.matSort;
+  const f = dir === "asc" ? 1 : -1;
+  return rows.sort((a, b) => {
+    if (key === "name") return a.name.localeCompare(b.name, "th") * f;
+    if (key === "status") {
+      const d = STATUS_RANK[a.status] - STATUS_RANK[b.status];
+      return d !== 0 ? d * f : a.name.localeCompare(b.name, "th");
+    }
+    const av = a[key], bv = b[key];
+    if (av === null && bv === null) return 0;
+    if (av === null) return 1;          // "ไม่มีการใช้งาน" ไปท้ายเสมอ
+    if (bv === null) return -1;
+    return (av - bv) * f;
+  });
+}
+
+function pageMaterials() {
+  const all = materialRows();
+  const rows = filteredMaterials();
+  const cats = [...new Set(all.map((m) => m.category).filter(Boolean))].sort();
+  const sups = suppliersOf();
+  const active = ui.matSearch || ui.matStatus !== "all" || ui.matSupplier !== "all" || ui.matCategory !== "all";
+  const totalValue = rows.reduce((s, m) => s + m.stock_value, 0);
+  const crit = rows.filter((m) => m.status === "critical").length;
+
+  return head("รายการวัสดุ", `คลิกที่ตัวเลขหรือชื่อในตารางเพื่อแก้ไขได้ทันที · ${esc(site().name)}`) + `
+  <section class="card">
+    <div class="toolbar">
+      <span class="search">${icon("search", 16)}
+        <input class="input" id="matSearch" value="${attr(ui.matSearch)}" placeholder="ค้นหาชื่อ รหัส หรือซัพพลายเออร์" aria-label="ค้นหาวัสดุ">
+      </span>
+      <select class="select" data-filter="matStatus" style="width:auto" aria-label="กรองตามสถานะ">
+        <option value="all">ทุกสถานะ</option>
+        ${["critical", "low", "ok"].map((v) => opt(v, STATUS_LABEL[v], ui.matStatus)).join("")}
+      </select>
+      <select class="select" data-filter="matSupplier" style="width:auto" aria-label="กรองตามซัพพลายเออร์">
+        <option value="all">ทุกซัพพลายเออร์</option>${opt("none", "ยังไม่ระบุ", ui.matSupplier)}
+        ${sups.map((s) => opt(s.id, s.name, ui.matSupplier)).join("")}
+      </select>
+      ${cats.length ? `<select class="select" data-filter="matCategory" style="width:auto" aria-label="กรองตามหมวดหมู่">
+        <option value="all">ทุกหมวดหมู่</option>${cats.map((c) => opt(c, c, ui.matCategory)).join("")}
+      </select>` : ""}
+      ${active ? `<button class="btn ghost sm" data-act="clear-filters">${icon("x", 15)} ล้างตัวกรอง</button>` : ""}
+      <span class="spacer"></span>
+      <button class="btn sec sm" data-act="recalc">${icon("refresh", 15)} คำนวณอัตราการใช้จริง</button>
+      <button class="btn sec sm" data-act="export" data-what="materials">${icon("download", 15)} Excel</button>
+      <button class="btn sec sm" data-act="print" data-what="materials">${icon("printer", 15)} PDF</button>
+      <button class="btn sm" data-act="material-new">${icon("plus", 15)} เพิ่มวัสดุ</button>
+    </div>
+    <div class="meta">
+      <span>แสดง <b class="num">${fmtInt(rows.length)}</b> จาก ${fmtInt(all.length)} รายการ</span>
+      <span>มูลค่ารวม <b class="num">${fmtBaht(totalValue)}</b></span>
+      ${crit ? `<span style="color:var(--crit)">วิกฤต ${fmtInt(crit)} รายการ</span>` : ""}
+    </div>
+  </section>
+
+  ${ui.matSel.size ? `<div class="card row" style="padding:9px 14px">
+    <span style="font-size:13px">เลือกไว้ ${ui.matSel.size} รายการ</span>
+    <button class="btn ghost sm" data-act="sel-clear">ยกเลิกการเลือก</button>
+    <button class="btn danger sm" data-act="sel-delete">${icon("trash", 15)} ลบที่เลือก</button>
+  </div>` : ""}
+
+  ${!rows.length ? `<div class="card">${emptyState("boxes",
+      active ? "ไม่พบวัสดุที่ตรงกับตัวกรอง" : "ยังไม่มีวัสดุในไซต์งานนี้",
+      active ? "ลองล้างตัวกรองหรือเปลี่ยนคำค้นหา" : "นำเข้าจากไฟล์ Excel/CSV หรือเพิ่มทีละรายการก็ได้",
+      active ? `<button class="btn sec" data-act="clear-filters">ล้างตัวกรอง</button>`
+             : `<button class="btn" data-act="material-new">${icon("plus", 16)} เพิ่มวัสดุ</button>`)}</div>`
+  : `
+  <section class="card dtable" style="overflow:hidden">
+    <div class="scroll">
+      <table style="min-width:1120px">
+        <thead><tr>
+          <th style="width:38px"><input type="checkbox" data-act="sel-all" ${rows.every((m) => ui.matSel.has(m.id)) ? "checked" : ""} aria-label="เลือกทั้งหมดที่แสดงอยู่"></th>
+          ${MAT_COLS.map((c) => `<th class="${c.end ? "end" : ""}">${c.sortable ? sortBtn(c) : c.label}</th>`).join("")}
+          <th class="pin" style="width:78px"></th>
+        </tr></thead>
+        <tbody>${rows.map(matRow).join("")}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="mcard">${rows.map(matCard).join("")}</div>`}`;
+}
+
+function sortBtn(c) {
+  const on = ui.matSort.key === c.key;
+  const ic = !on ? "sortNone" : ui.matSort.dir === "asc" ? "sortUp" : "sortDown";
+  return `<button class="sort-btn" data-sort="${c.key}" data-active="${on ? 1 : 0}"
+    aria-label="เรียงตาม${c.label}">${c.end ? icon(ic, 13) + c.label : c.label + icon(ic, 13)}</button>`;
+}
+
+function matRow(m) {
+  const cell = (field, value, opts = {}) => {
+    const editing = ui.editing && ui.editing.id === m.id && ui.editing.field === field;
+    if (editing) {
+      return `<input class="cell-input" data-edit-input="1" type="${opts.type || "text"}" step="any" min="0"
+        value="${attr(value)}" aria-label="${attr(opts.aria || field)}">`;
+    }
+    return `<button class="cell-btn" data-edit="${field}" data-id="${m.id}"
+      aria-label="แก้ไข${attr(opts.aria || field)}">${opts.display}</button>`;
+  };
+
+  return `<tr data-row="${m.id}">
+    <td><input type="checkbox" data-sel="${m.id}" ${ui.matSel.has(m.id) ? "checked" : ""} aria-label="เลือก ${attr(m.name)}"></td>
+    <td style="min-width:210px">${cell("name", m.name, {
+      aria: "ชื่อวัสดุ " + m.name,
+      display: `<span class="mname">${esc(m.name)}</span>${m.code || m.category
+        ? `<span class="msub">${esc([m.code, m.category].filter(Boolean).join(" · "))}</span>` : ""}`,
+    })}</td>
+    <td style="white-space:nowrap">${cell("unit", m.unit, { aria: "หน่วยของ " + m.name, display: `<span style="color:var(--muted)">${esc(m.unit)}</span>` })}</td>
+    <td class="end">${cell("qty_on_hand", m.qty_on_hand, { type: "number", aria: "จำนวนคงเหลือของ " + m.name, display: `<span class="num" style="font-weight:500">${fmtNum(m.qty_on_hand)}</span>` })}</td>
+    <td class="end">${cell("reorder_point", m.reorder_point, { type: "number", aria: "จุดสั่งซื้อของ " + m.name, display: `<span class="num">${fmtNum(m.reorder_point)}</span>` })}</td>
+    <td class="end">${cell("usage_rate_per_day", m.usage_rate_per_day, { type: "number", aria: "อัตราการใช้ต่อวันของ " + m.name, display: `<span class="num">${fmtNum(m.usage_rate_per_day)}</span>` })}</td>
+    <td class="end num" style="color:${m.days_to_stockout !== null && m.days_to_stockout <= 3 ? "var(--crit)" : "var(--muted)"}">${fmtDays(m.days_to_stockout)}</td>
+    <td style="white-space:nowrap">${statusBadge(m.status)}</td>
+    <td class="end num">${m.suggested_order_qty > 0 ? `<span style="font-weight:500">${fmtNum(m.suggested_order_qty)}</span>` : `<span style="color:var(--muted)">-</span>`}
+      ${m.open_po_qty > 0 ? `<span class="msub" style="display:block">สั่งค้าง ${fmtNum(m.open_po_qty)}</span>` : ""}</td>
+    <td class="end">${cell("unit_price", m.unit_price, { type: "number", aria: "ราคาต่อหน่วยของ " + m.name, display: `<span class="num">${fmtNum(m.unit_price)}</span>` })}</td>
+    <td class="end num" style="color:var(--muted)">${fmtBaht(m.stock_value)}</td>
+    <td><span class="trunc" style="color:var(--muted)">${esc(m.supplier_name || "-")}</span></td>
+    <td class="pin">
+      <span style="display:flex;justify-content:flex-end;gap:2px">
+        <button class="icon-btn" data-act="usage" data-id="${m.id}" title="บันทึกการเบิกใช้" aria-label="บันทึกการเบิก ${attr(m.name)}">${icon("minus", 17)}</button>
+        <button class="icon-btn" data-act="material-edit" data-id="${m.id}" title="แก้ไขทั้งรายการ" aria-label="แก้ไข ${attr(m.name)}">${icon("pencil", 17)}</button>
+      </span>
+    </td>
+  </tr>`;
+}
+
+function matCard(m) {
+  const stat = (l, v, strong) =>
+    `<div><dt style="font-size:11.5px;color:var(--muted)">${l}</dt><dd class="num" ${strong ? 'style="font-weight:500"' : ""}>${v}</dd></div>`;
+  return `<article class="card" style="padding:14px">
+    <div style="display:flex;gap:10px;align-items:flex-start">
+      <div style="min-width:0;flex:1">
+        <div class="trunc" style="max-width:100%;font-weight:500">${esc(m.name)}</div>
+        <div class="trunc" style="max-width:100%;font-size:11.5px;color:var(--muted)">${esc([m.code, m.category, m.supplier_name].filter(Boolean).join(" · ") || "—")}</div>
+      </div>${statusBadge(m.status)}
+    </div>
+    <dl style="display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:12px 0 0">
+      ${stat("คงเหลือ", fmtNum(m.qty_on_hand) + " " + esc(m.unit), true)}
+      ${stat("จุดสั่งซื้อ", fmtNum(m.reorder_point) + " " + esc(m.unit))}
+      ${stat("ใช้ต่อวัน", fmtNum(m.usage_rate_per_day) + " " + esc(m.unit))}
+      ${stat("จะหมดใน", fmtDays(m.days_to_stockout))}
+      ${stat("แนะนำสั่ง", m.suggested_order_qty > 0 ? fmtNum(m.suggested_order_qty) + " " + esc(m.unit) : "-")}
+      ${stat("มูลค่า", fmtBaht(m.stock_value))}
+    </dl>
+    <div class="row" style="margin-top:12px">
+      <button class="btn sec sm" data-act="usage" data-id="${m.id}">${icon("minus", 15)} เบิกใช้</button>
+      <button class="btn sec sm" data-act="material-edit" data-id="${m.id}">${icon("pencil", 15)} แก้ไข</button>
+    </div>
+  </article>`;
+}
+
+/* ---------- ตัวช่วยสร้างบล็อกซ้ำ ๆ ---------- */
+const head = (title, sub, action = "") =>
+  `<div class="page-head"><div><h1 class="page-title">${esc(title)}</h1>
+   ${sub ? `<p class="page-sub">${sub}</p>` : ""}</div>${action}</div>`;
+
+const cardHead = (title, desc, action = "") =>
+  `<div class="card-head"><div><h2 class="card-title">${esc(title)}</h2>
+   ${desc ? `<p class="card-desc">${esc(desc)}</p>` : ""}</div>${action}</div>`;
+
+const opt = (v, label, cur) => `<option value="${attr(v)}" ${cur === v ? "selected" : ""}>${esc(label)}</option>`;
+
+function tile(label, value, sub, ic, tone = "", nav = "", filter = "") {
+  const inner = `<span class="tile-label">${esc(label)} ${icon(ic, 16)}</span>
+    <span class="tile-value ${tone}">${value}</span>
+    <span class="tile-sub">${esc(sub)}</span>`;
+  return nav
+    ? `<button class="tile" data-nav="${nav}" ${filter ? `data-status="${filter}"` : ""}>${inner}</button>`
+    : `<div class="tile">${inner}</div>`;
+}
+
+const emptyState = (ic, title, desc, action = "") =>
+  `<div class="empty"><span class="empty-icon">${icon(ic, 38)}</span>
+   <span class="empty-title">${esc(title)}</span>
+   ${desc ? `<span class="empty-desc">${esc(desc)}</span>` : ""}${action}</div>`;
+
+/* =============================================================================
+   นำเข้าข้อมูล — อ่าน CSV และเดาการจับคู่คอลัมน์ในเบราว์เซอร์
+   ตรรกะเดียวกับ src/lib/import-mapping.ts และ src/lib/file-parse.ts
+   (แอปจริงรองรับ .xlsx ด้วย โดยแปลงฝั่งเซิร์ฟเวอร์ด้วย ExcelJS)
+   ============================================================================= */
+const IMPORT_FIELDS = [
+  { key: "name", label: "ชื่อวัสดุ", required: true },
+  { key: "unit", label: "หน่วย" },
+  { key: "qty_on_hand", label: "จำนวนคงเหลือ" },
+  { key: "reorder_point", label: "จุดสั่งซื้อ (Reorder point)" },
+  { key: "usage_rate_per_day", label: "อัตราการใช้ต่อวัน" },
+  { key: "unit_price", label: "ราคาต่อหน่วย" },
+  { key: "supplier_name", label: "ซัพพลายเออร์" },
+  { key: "code", label: "รหัสวัสดุ" },
+  { key: "category", label: "หมวดหมู่" },
+  { key: "lead_time_days", label: "ระยะเวลารอของ (วัน)" },
+  { key: "min_order_qty", label: "จำนวนสั่งขั้นต่ำ" },
+];
+
+const ALIASES = {
+  name: ["ชื่อวัสดุ","ชื่อสินค้า","รายการวัสดุ","รายการ","วัสดุ","ชื่อ","materialname","itemname","material","item","name","description"],
+  unit: ["หน่วยนับ","หน่วย","uom","unit"],
+  qty_on_hand: ["จำนวนคงเหลือ","คงเหลือ","ยอดคงเหลือ","สต๊อกคงเหลือ","สต็อกคงเหลือ","จำนวน","qtyonhand","onhand","stockqty","stock","quantity","qty","balance"],
+  reorder_point: ["จุดสั่งซื้อ","จุดสั่งซ้ำ","ระดับต่ำสุด","ขั้นต่ำ","reorderpoint","reorderlevel","minstock","minimum","rop","min"],
+  usage_rate_per_day: ["อัตราการใช้ต่อวัน","อัตราการใช้","การใช้ต่อวัน","ใช้ต่อวัน","ใช้เฉลี่ยต่อวัน","usagerateperday","usageperday","dailyusage","usagerate","perday","usage"],
+  unit_price: ["ราคาต่อหน่วย","ราคาหน่วย","ราคา","มูลค่าต่อหน่วย","unitprice","priceperunit","cost","price"],
+  supplier_name: ["ซัพพลายเออร์","ผู้จำหน่าย","ผู้ขาย","ร้านค้า","supplier","vendor"],
+  code: ["รหัสวัสดุ","รหัสสินค้า","รหัส","materialcode","itemcode","sku","code"],
+  category: ["หมวดหมู่","ประเภท","กลุ่มวัสดุ","category","type","group"],
+  lead_time_days: ["ระยะเวลารอของ","ระยะเวลาสั่งของ","leadtimedays","leadtime"],
+  min_order_qty: ["จำนวนสั่งขั้นต่ำ","สั่งขั้นต่ำ","ขั้นต่ำการสั่ง","minorderqty","moq"],
+};
+
+const normHeader = (h) => h.toLowerCase().replace(/[\s_\-./()[\]{}:]/g, "").replace(/[.,]/g, "").trim();
+
+function autoDetectMapping(headers) {
+  const norm = headers.map((h) => ({ raw: h, n: normHeader(h) }));
+  const map = {};
+  const used = new Set();
+  for (const f of IMPORT_FIELDS) {
+    let best = null;
+    for (const { raw, n } of norm) {
+      if (used.has(raw) || !n) continue;
+      ALIASES[f.key].forEach((alias, i) => {
+        const a = normHeader(alias);
+        if (!a) return;
+        let score = n === a ? 1000 + a.length : n.startsWith(a) ? 500 + a.length : n.includes(a) ? 200 + a.length : -1;
+        if (score < 0) return;
+        score -= i;
+        if (!best || score > best.score) best = { raw, score };
+      });
+    }
+    map[f.key] = best ? best.raw : null;
+    if (best) used.add(best.raw);
+  }
+  return map;
+}
+
+function parseNumber(v) {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+  const c = String(v).replace(/[฿,\s]/g, "").replace(/[^0-9.\-]/g, "");
+  if (c === "" || c === "-" || c === ".") return null;
+  const n = Number(c);
+  return Number.isFinite(n) ? n : null;
+}
+
+/** ตัวอ่าน CSV รองรับเครื่องหมายคำพูดและตัวคั่นในเซลล์ */
+function parseCsv(text) {
+  if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+  const rows = [];
+  let row = [], cell = "", quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') { cell += '"'; i++; } else quoted = false;
+      } else cell += ch;
+      continue;
+    }
+    if (ch === '"') { quoted = true; continue; }
+    if (ch === ",") { row.push(cell); cell = ""; continue; }
+    if (ch === "\r") continue;
+    if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; continue; }
+    cell += ch;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+
+  const raw = (rows.shift() || []).map((h) => h.trim());
+  const seen = new Map();
+  const headers = raw.map((h) => {
+    const c = seen.get(h) ?? 0;
+    seen.set(h, c + 1);
+    return c === 0 ? h : `${h} (${c + 1})`;
+  }).filter((h) => h !== "");
+
+  const out = rows
+    .filter((r) => r.some((c) => String(c).trim() !== ""))
+    .map((r) => Object.fromEntries(headers.map((h, i) => [h, (r[i] ?? "").trim()])));
+  return { headers, rows: out };
+}
+
+function applyMapping(rows, map) {
+  const out = [], issues = [], seen = new Map();
+  const txt = (r, c) => (c ? String(r[c] ?? "").trim() : "");
+  const num = (r, c, d) => { const v = c ? parseNumber(r[c]) : null; return v === null ? d : v; };
+
+  rows.forEach((r, i) => {
+    const rowNo = i + 2;
+    const name = txt(r, map.name);
+    if (!name) {
+      if (Object.values(r).some((v) => String(v ?? "").trim() !== ""))
+        issues.push({ rowNo, level: "error", msg: "ไม่มีชื่อวัสดุ — ข้ามแถวนี้" });
+      return;
+    }
+    const key = name.toLowerCase();
+    if (seen.has(key)) issues.push({ rowNo, level: "warning", msg: `"${name}" ซ้ำกับแถวที่ ${seen.get(key)} — ระบบจะใช้ข้อมูลแถวล่าสุด` });
+    seen.set(key, rowNo);
+
+    const clamp = (v, label) => {
+      if (v < 0) { issues.push({ rowNo, level: "warning", msg: `${label}ติดลบ (${v}) — ปรับเป็น 0` }); return 0; }
+      return v;
+    };
+    out.push({
+      name,
+      unit: txt(r, map.unit) || "หน่วย",
+      qty_on_hand: clamp(num(r, map.qty_on_hand, 0), "จำนวนคงเหลือ"),
+      reorder_point: clamp(num(r, map.reorder_point, 0), "จุดสั่งซื้อ"),
+      usage_rate_per_day: clamp(num(r, map.usage_rate_per_day, 0), "อัตราการใช้ต่อวัน"),
+      unit_price: clamp(num(r, map.unit_price, 0), "ราคาต่อหน่วย"),
+      supplier_name: txt(r, map.supplier_name) || null,
+      code: txt(r, map.code) || null,
+      category: txt(r, map.category) || null,
+      lead_time_days: Math.max(Math.round(num(r, map.lead_time_days, 7)), 0),
+      min_order_qty: clamp(num(r, map.min_order_qty, 0), "จำนวนสั่งขั้นต่ำ"),
+    });
+  });
+
+  const dedup = new Map();
+  for (const r of out) dedup.set(r.name.toLowerCase(), r);
+  return { rows: [...dedup.values()], issues };
+}
+
+const missingRequired = (map) => IMPORT_FIELDS.filter((f) => f.required && !map[f.key]).map((f) => f.label);
+
+/* ---------- หน้าจอ ---------- */
+const IMPORT_STEPS = [
+  { id: "upload", label: "เลือกไฟล์" }, { id: "map", label: "จับคู่คอลัมน์" },
+  { id: "review", label: "ตรวจสอบ" }, { id: "done", label: "เสร็จสิ้น" },
+];
+const IMPORT_MODES = [
+  { v: "upsert", label: "อัปเดตและเพิ่มใหม่", desc: "วัสดุชื่อเดิมจะถูกอัปเดต ชื่อใหม่จะถูกเพิ่มเข้ามา (แนะนำ)" },
+  { v: "insert", label: "เพิ่มเฉพาะรายการใหม่", desc: "ข้ามวัสดุที่มีชื่อซ้ำกับของเดิม ไม่แตะข้อมูลที่มีอยู่" },
+  { v: "replace", label: "ล้างแล้วนำเข้าใหม่ทั้งหมด", desc: "ลบวัสดุเดิมทั้งหมดของไซต์งานนี้ก่อน แล้วนำเข้าจากไฟล์" },
+];
+
+function pageImport() {
+  const im = ui.imp;
+  const idx = IMPORT_STEPS.findIndex((s) => s.id === im.step);
+  const steps = `<ol class="steps">${IMPORT_STEPS.map((s, i) => `
+    <li class="step" data-state="${i < idx ? "done" : i === idx ? "active" : "todo"}">
+      <span class="step-num">${i < idx ? icon("check", 13) : i + 1}</span>
+      <span class="step-label">${s.label}</span>
+    </li>${i < IMPORT_STEPS.length - 1 ? '<li class="step-line" aria-hidden="true"></li>' : ""}`).join("")}</ol>`;
+
+  let body = "";
+  if (im.step === "upload") body = importUpload();
+  else if (im.step === "map") body = importMap();
+  else if (im.step === "review") body = importReview();
+  else body = importDone();
+
+  return head("นำเข้าข้อมูลวัสดุ",
+    `อัปโหลดไฟล์ CSV แล้วจับคู่คอลัมน์เอง — เข้าไซต์งาน ${esc(site().name)}`) + steps + body;
+}
+
+function importUpload() {
+  return `
+  <div class="dropzone" id="dropzone">
+    <input type="file" id="fileInput" accept=".csv,text/csv" class="sr">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+      <span class="dz-icon">${icon("file", 24)}</span>
+      <div>
+        <p style="font-weight:500">ลากไฟล์มาวางที่นี่</p>
+        <p style="font-size:13px;color:var(--muted);margin-top:2px">รองรับ .csv — แอปจริงรองรับ .xlsx และ .xlsm ด้วย</p>
+      </div>
+      <div class="row" style="justify-content:center">
+        <button class="btn sec" data-act="pick-file">เลือกไฟล์จากเครื่อง</button>
+        <button class="btn" data-act="sample-file">${icon("file", 16)} ลองด้วยไฟล์ตัวอย่าง</button>
+      </div>
+    </div>
+  </div>
+  <div class="card card-body">
+    <p style="font-weight:500;font-size:13px">ไฟล์ควรมีอะไรบ้าง</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:4px">
+      ต้องมีอย่างน้อย <b style="color:var(--ink)">ชื่อวัสดุ</b> ส่วนคอลัมน์อื่น (หน่วย จำนวนคงเหลือ จุดสั่งซื้อ
+      อัตราการใช้ต่อวัน ราคาต่อหน่วย ซัพพลายเออร์) ใส่เท่าที่มีได้ ระบบจะเดาการจับคู่คอลัมน์ให้ก่อน
+      แล้วคุณปรับเองได้ในขั้นถัดไป
+    </p>
+  </div>`;
+}
+
+function importMap() {
+  const im = ui.imp;
+  const mapped = applyMapping(im.rows, im.mapping);
+  const missing = missingRequired(im.mapping);
+  const used = new Set(Object.values(im.mapping).filter(Boolean));
+
+  const sample = (h) => {
+    if (!h) return "";
+    for (const r of im.rows.slice(0, 8)) {
+      const v = r[h];
+      if (v !== undefined && String(v).trim() !== "") return String(v);
+    }
+    return "";
+  };
+
+  return `<section class="card">
+    ${cardHead("จับคู่คอลัมน์", `ไฟล์ ${im.fileName} · ${fmtInt(im.rows.length)} แถว`,
+      `<span style="font-size:13px;color:var(--muted)">อ่านได้ ${fmtInt(mapped.rows.length)} รายการ</span>`)}
+    <div>
+      ${IMPORT_FIELDS.map((f) => {
+        const sel = im.mapping[f.key] || "";
+        const ex = sample(sel);
+        return `<div class="map-row">
+          <span class="label">${f.label}${f.required ? ' <span class="req">*</span>' : ""}</span>
+          <select class="select" data-map="${f.key}" aria-label="คอลัมน์สำหรับ${attr(f.label)}"
+            ${f.required && !sel ? 'style="border-color:var(--crit)"' : ""}>
+            <option value="">— ไม่ใช้ —</option>
+            ${im.headers.map((h) => `<option value="${attr(h)}" ${h === sel ? "selected" : ""}>${esc(h)}${used.has(h) && h !== sel ? " (ใช้แล้ว)" : ""}</option>`).join("")}
+          </select>
+          <span style="font-size:13px;color:var(--muted);min-width:0">
+            ${ex ? `ตัวอย่าง: <b style="color:var(--ink);font-weight:400">${esc(ex)}</b>` : sel ? "คอลัมน์นี้ว่างในแถวแรก ๆ" : ""}
+          </span>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="card-head" style="border-bottom:0;border-top:1px solid var(--line)">
+      <span style="font-size:13px;color:var(--muted)">${missing.length
+        ? `<span style="color:var(--crit)">ยังไม่ได้จับคู่: ${esc(missing.join(", "))}</span>`
+        : 'ฟิลด์ที่ไม่ได้จับคู่จะใช้ค่าเริ่มต้น (ตัวเลข = 0, หน่วย = "หน่วย")'}</span>
+      <span class="row">
+        <button class="btn sec" data-act="import-reset">${icon("arrowLeft", 16)} เลือกไฟล์ใหม่</button>
+        <button class="btn" data-act="import-review" ${missing.length || !mapped.rows.length ? "disabled" : ""}>
+          ตรวจสอบข้อมูล ${icon("arrowRight", 16)}</button>
+      </span>
+    </div>
+  </section>`;
+}
+
+function importReview() {
+  const im = ui.imp;
+  const { rows, issues } = applyMapping(im.rows, im.mapping);
+  const preview = rows.slice(0, 30);
+  const total = rows.reduce((s, r) => s + r.qty_on_hand * r.unit_price, 0);
+
+  return `
+  <section class="card">
+    ${cardHead("ตรวจสอบก่อนนำเข้า", `${im.fileName} → ไซต์งาน ${site().name}`,
+      `<span style="text-align:end;display:block">
+         <b class="num">${fmtInt(rows.length)} รายการ</b>
+         <span style="display:block;font-size:12px;color:var(--muted)">มูลค่ารวม ${fmtBaht(total)}</span>
+       </span>`)}
+    <div class="scroll">
+      <table style="min-width:860px">
+        <thead><tr>
+          <th>ชื่อวัสดุ</th><th>หน่วย</th><th class="end">คงเหลือ</th><th class="end">จุดสั่งซื้อ</th>
+          <th class="end">ใช้/วัน</th><th class="end">ราคา/หน่วย</th><th>ซัพพลายเออร์</th><th>สถานะที่จะได้</th>
+        </tr></thead>
+        <tbody>${preview.map((r) => {
+          const st = materialStatus(r);
+          const d = daysToStockout(r.qty_on_hand, r.usage_rate_per_day);
+          return `<tr>
+            <td><span class="trunc" style="max-width:230px">${esc(r.name)}</span></td>
+            <td style="color:var(--muted);white-space:nowrap">${esc(r.unit)}</td>
+            <td class="end num">${fmtNum(r.qty_on_hand)}</td>
+            <td class="end num">${fmtNum(r.reorder_point)}</td>
+            <td class="end num">${fmtNum(r.usage_rate_per_day)}</td>
+            <td class="end num">${fmtNum(r.unit_price)}</td>
+            <td><span class="trunc" style="max-width:150px;color:var(--muted)">${esc(r.supplier_name || "-")}</span></td>
+            <td><span class="row" style="gap:8px">${statusBadge(st)}
+              ${d !== null ? `<span class="num" style="font-size:12px;color:var(--muted)">${fmtNum(d, 1)} วัน</span>` : ""}</span></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>
+    </div>
+    ${rows.length > preview.length
+      ? `<p style="padding:12px 20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)">
+           แสดง ${preview.length} แถวแรกจากทั้งหมด ${fmtInt(rows.length)} แถว</p>` : ""}
+  </section>
+
+  ${issues.length ? `<section class="card">
+    ${cardHead("ข้อสังเกตจากไฟล์", `พบปัญหา ${issues.filter((i) => i.level === "error").length} รายการ และคำเตือน ${issues.filter((i) => i.level === "warning").length} รายการ`)}
+    <ul class="card-body" style="max-height:210px;overflow-y:auto;gap:6px;display:flex;flex-direction:column;font-size:13px">
+      ${issues.slice(0, 50).map((i) => `<li style="display:flex;gap:8px;align-items:flex-start">
+        <span style="margin-top:8px;width:6px;height:6px;border-radius:999px;flex:none;background:var(--${i.level === "error" ? "crit" : "low"})"></span>
+        <span style="color:var(--muted)"><b style="color:var(--ink);font-weight:500">แถวที่ ${i.rowNo}:</b> ${esc(i.msg)}</span>
+      </li>`).join("")}
+    </ul>
+  </section>` : ""}
+
+  <section class="card">
+    ${cardHead("วิธีนำเข้า", "เลือกว่าจะทำอย่างไรกับข้อมูลที่มีอยู่เดิม")}
+    <div class="card-body" style="display:flex;flex-direction:column;gap:8px">
+      ${IMPORT_MODES.map((m) => `
+        <label class="radio-card" data-on="${ui.imp.mode === m.v ? 1 : 0}">
+          <input type="radio" name="impmode" value="${m.v}" ${ui.imp.mode === m.v ? "checked" : ""} data-act="import-mode" style="margin-top:5px">
+          <span><span style="display:block;font-weight:500">${m.label}</span>
+                <span style="display:block;font-size:13px;color:var(--muted)">${m.desc}</span></span>
+        </label>`).join("")}
+      ${ui.imp.mode === "replace" ? `<p class="banner crit">${icon("alert", 16)}
+        วัสดุเดิมทั้งหมดของไซต์งานนี้จะถูกลบ รวมถึงประวัติการเบิกใช้และใบสั่งซื้อที่ผูกอยู่</p>` : ""}
+    </div>
+  </section>
+
+  <div class="row" style="justify-content:flex-end">
+    <button class="btn sec" data-act="import-back">${icon("arrowLeft", 16)} กลับไปแก้การจับคู่</button>
+    <button class="btn" data-act="import-commit" ${!rows.length ? "disabled" : ""}>นำเข้า ${fmtInt(rows.length)} รายการ</button>
+  </div>`;
+}
+
+function importDone() {
+  const s = ui.imp.summary || { inserted: 0, updated: 0, skipped: 0, suppliers: 0 };
+  const stats = [["เพิ่มใหม่", s.inserted], ["อัปเดต", s.updated], ["ข้าม", s.skipped], ["ซัพพลายเออร์ใหม่", s.suppliers]];
+  return `<section class="card card-body" style="align-items:center;text-align:center;display:flex;flex-direction:column;gap:16px;padding:28px 20px">
+    <span style="width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--ok-bg);color:var(--ok)">${icon("checkCircle", 24)}</span>
+    <div>
+      <p style="font-size:18px;font-weight:600">นำเข้าข้อมูลเรียบร้อย</p>
+      <p style="color:var(--muted);margin-top:2px">ระบบคำนวณสถานะและจุดสั่งซื้อให้อัตโนมัติแล้ว</p>
+    </div>
+    <dl style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:520px">
+      ${stats.map(([l, v]) => `<div class="card" style="padding:10px;box-shadow:none">
+        <dt style="font-size:11.5px;color:var(--muted)">${l}</dt>
+        <dd class="num" style="font-size:20px;font-weight:600;margin-top:2px">${fmtInt(v)}</dd></div>`).join("")}
+    </dl>
+    <div class="row" style="justify-content:center">
+      <button class="btn" data-nav="materials">ดูรายการวัสดุ ${icon("arrowRight", 16)}</button>
+      <button class="btn sec" data-nav="dashboard">ไปที่แดชบอร์ด</button>
+      <button class="btn ghost" data-act="import-reset">${icon("file", 16)} นำเข้าไฟล์อื่น</button>
+    </div>
+  </section>`;
+}
+
+/* =============================================================================
+   ใบสั่งซื้อ — รายการที่ต้องสั่ง + ประวัติการสั่งซื้อ
+   ============================================================================= */
+function pageOrders() {
+  const rows = materialRows();
+  const orders = poRows();
+  const pending = orders.filter((p) => p.status === "pending");
+  const ordered = orders.filter((p) => p.status === "ordered");
+  const received = orders.filter((p) => p.status === "received");
+  const openValue = [...pending, ...ordered].reduce((s, p) => s + p.qty_ordered * p.unit_price, 0);
+
+  return head("ใบสั่งซื้อ",
+    `ออกใบขอซื้อจากรายการที่ถึงจุดสั่งซื้อ และติดตามสถานะจนรับของ · ${esc(site().name)}`) + `
+  <div class="tiles">
+    ${tile("รออนุมัติ", fmtInt(pending.length), "ยังไม่ได้ส่งให้ซัพพลายเออร์", "clipboard", pending.length ? "t-low" : "")}
+    ${tile("สั่งซื้อแล้ว", fmtInt(ordered.length), "กำลังรอของ", "send")}
+    ${tile("รับของแล้ว", fmtInt(received.length), "บวกเข้าสต๊อกเรียบร้อย", "package", received.length ? "t-ok" : "")}
+    ${tile("มูลค่าที่ค้างอยู่", fmtBaht(openValue), "ใบที่ยังไม่รับของ", "coins")}
+  </div>
+  ${reorderPanel(rows)}
+  <div>
+    <h2 class="card-title" style="margin-bottom:12px">ประวัติการสั่งซื้อ</h2>
+    ${poList(orders)}
+  </div>`;
+}
+
+function reorderPanel(rows) {
+  const cands = rows.filter((m) => m.suggested_order_qty > 0);
+  if (!cands.length) {
+    return `<section class="card">
+      ${cardHead("รายการที่ต้องสั่งซื้อ", "ระบบคำนวณจากจุดสั่งซื้อและอัตราการใช้")}
+      ${emptyState("checkCircle", "สต๊อกเพียงพอทุกรายการ",
+        "ยังไม่มีวัสดุที่ถึงจุดสั่งซื้อ หรือของที่สั่งค้างไว้ครอบคลุมความต้องการแล้ว")}
+    </section>`;
+  }
+
+  const qtyOf = (m) => (ui.reorderQty[m.id] !== undefined ? ui.reorderQty[m.id] : String(m.suggested_order_qty));
+  const total = cands.filter((m) => ui.reorderSel.has(m.id))
+    .reduce((s, m) => s + (Number(qtyOf(m)) || 0) * m.unit_price, 0);
+  const allSel = cands.every((m) => ui.reorderSel.has(m.id));
+
+  return `<section class="card">
+    ${cardHead("รายการที่ต้องสั่งซื้อ",
+      `${cands.length} รายการ — จำนวนแนะนำคำนวณจากจุดสั่งซื้อ อัตราการใช้ และของที่สั่งค้างไว้`,
+      `<button class="btn ghost sm" data-act="reorder-all">${allSel ? "ยกเลิกเลือกทั้งหมด" : "เลือกทั้งหมด"}</button>`)}
+    <ul>${cands.map((m) => {
+      const on = ui.reorderSel.has(m.id);
+      const q = Number(qtyOf(m)) || 0;
+      return `<li style="padding:12px 16px;border-bottom:1px solid var(--line);${on ? "background:color-mix(in srgb,var(--surface-muted) 55%,transparent)" : ""}">
+        <div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px">
+          <input type="checkbox" data-reorder="${m.id}" ${on ? "checked" : ""} style="margin-top:6px" aria-label="เลือก ${attr(m.name)} เพื่อสั่งซื้อ">
+          <div style="min-width:0;flex:1 1 220px">
+            <div class="row" style="gap:8px">
+              <span class="trunc" style="max-width:100%;font-weight:500">${esc(m.name)}</span>${statusBadge(m.status)}
+            </div>
+            <div style="font-size:12px;color:var(--muted)">
+              คงเหลือ ${fmtNum(m.qty_on_hand)} ${esc(m.unit)} · จุดสั่งซื้อ ${fmtNum(m.reorder_point)} ·
+              หมดใน ${fmtDays(m.days_to_stockout)}${m.open_po_qty > 0 ? ` · สั่งค้าง ${fmtNum(m.open_po_qty)}` : ""}
+            </div>
+            <div style="font-size:12px;color:var(--muted)">
+              ${esc(m.supplier_name || "ยังไม่ระบุซัพพลายเออร์")} · รอของ ${m.lead_time_days} วัน
+            </div>
+          </div>
+          <div class="row" style="gap:8px;flex:0 0 auto">
+            <input class="input num" type="number" step="any" min="0" style="width:110px;text-align:end"
+              data-reorder-qty="${m.id}" value="${attr(qtyOf(m))}" aria-label="จำนวนที่จะสั่งของ ${attr(m.name)}">
+            <span style="font-size:13px;color:var(--muted);white-space:nowrap;min-width:38px">${esc(m.unit)}</span>
+            <span class="num" style="font-size:13px;color:var(--muted);min-width:92px;text-align:end">${fmtBaht(q * m.unit_price)}</span>
+          </div>
+        </div>
+      </li>`;
+    }).join("")}</ul>
+    <div class="card-head" style="border-bottom:0;border-top:1px solid var(--line)">
+      <span class="row">
+        <label class="label" for="expDate">กำหนดรับของ</label>
+        <input class="input" type="date" id="expDate" style="width:auto" value="${attr(ui.reorderDate)}">
+      </span>
+      <span class="row">
+        <span style="font-size:13px;color:var(--muted)">เลือก ${ui.reorderSel.size} รายการ · รวม <b class="num" style="color:var(--ink)">${fmtBaht(total)}</b></span>
+        <button class="btn" data-act="po-create" ${ui.reorderSel.size ? "" : "disabled"}>${icon("cart", 16)} ออกใบขอซื้อ</button>
+      </span>
+    </div>
+    <p class="banner mute" style="margin:0;border-radius:0 0 var(--r-lg) var(--r-lg);border-top:1px solid var(--line)">
+      ${icon("clipboard", 15)} ใบขอซื้อที่สร้างจะมีสถานะ "รออนุมัติ" และจะยังไม่บวกยอดคงเหลือจนกว่าจะกดรับของ
+    </p>
+  </section>`;
+}
+
+function poList(all) {
+  const q = ui.poSearch.trim().toLowerCase();
+  const rows = all.filter((p) => {
+    if (ui.poStatus !== "all" && p.status !== ui.poStatus) return false;
+    if (!q) return true;
+    return [p.po_number, p.material?.name, p.supplier?.name].some((v) => (v || "").toLowerCase().includes(q));
+  });
+  const total = rows.reduce((s, p) => s + p.qty_ordered * p.unit_price, 0);
+
+  const actions = (p) => {
+    const open = p.status === "pending" || p.status === "ordered";
+    return `<span class="row" style="gap:5px;justify-content:flex-end">
+      ${p.status === "pending" ? `<button class="btn sec sm" data-act="po-status" data-id="${p.id}" data-to="ordered">${icon("send", 14)} สั่งซื้อแล้ว</button>` : ""}
+      ${open ? `<button class="btn sm" data-act="po-status" data-id="${p.id}" data-to="received">${icon("package", 14)} รับของ</button>` : ""}
+      ${open ? `<button class="icon-btn" data-act="po-status" data-id="${p.id}" data-to="cancelled" title="ยกเลิก" aria-label="ยกเลิกใบสั่งซื้อ ${attr(p.po_number)}">${icon("xCircle", 17)}</button>` : ""}
+      ${p.status !== "received" ? `<button class="icon-btn danger" data-act="po-delete" data-id="${p.id}" title="ลบ" aria-label="ลบใบสั่งซื้อ ${attr(p.po_number)}">${icon("trash", 17)}</button>` : ""}
+    </span>`;
+  };
+
+  return `
+  <section class="card">
+    <div class="toolbar">
+      <span class="search">${icon("search", 16)}
+        <input class="input" id="poSearch" value="${attr(ui.poSearch)}" placeholder="ค้นหาเลขที่ใบสั่งซื้อ หรือชื่อวัสดุ" aria-label="ค้นหาใบสั่งซื้อ">
+      </span>
+      <select class="select" data-filter="poStatus" style="width:auto" aria-label="กรองตามสถานะ">
+        <option value="all">ทุกสถานะ</option>
+        ${Object.keys(PO_LABEL).map((v) => opt(v, PO_LABEL[v], ui.poStatus)).join("")}
+      </select>
+      <span class="spacer"></span>
+      <button class="btn sec sm" data-act="export" data-what="po">${icon("download", 15)} Excel</button>
+      <button class="btn sec sm" data-act="print" data-what="po">${icon("printer", 15)} PDF</button>
+    </div>
+    <div class="meta">
+      <span>แสดง <b class="num">${fmtInt(rows.length)}</b> จาก ${fmtInt(all.length)} ใบ</span>
+      <span>มูลค่ารวม <b class="num">${fmtBaht(total)}</b></span>
+    </div>
+  </section>
+
+  ${!rows.length ? `<div class="card" style="margin-top:16px">${emptyState("clipboard",
+      all.length ? "ไม่พบใบสั่งซื้อที่ตรงกับตัวกรอง" : "ยังไม่มีใบสั่งซื้อ",
+      all.length ? "ลองเปลี่ยนคำค้นหาหรือสถานะที่กรอง" : "เลือกวัสดุจากรายการที่ต้องสั่งซื้อด้านบน แล้วกดออกใบขอซื้อ")}</div>`
+  : `
+  <section class="card dtable" style="margin-top:16px;overflow:hidden">
+    <div class="scroll">
+      <table style="min-width:1080px">
+        <thead><tr>
+          <th>เลขที่</th><th>วัสดุ</th><th class="end">จำนวน</th><th class="end">ราคา/หน่วย</th>
+          <th class="end">รวม</th><th>ซัพพลายเออร์</th><th>กำหนดรับ</th><th>สถานะ</th>
+          <th class="pin end" style="width:225px">จัดการ</th>
+        </tr></thead>
+        <tbody>${rows.map((p) => `<tr>
+          <td style="white-space:nowrap">
+            <span class="num" style="font-weight:500">${esc(p.po_number)}</span>
+            <span class="msub" style="display:block">${fmtDate(p.created_at)}</span>
+          </td>
+          <td><span class="trunc" style="max-width:210px">${esc(p.material?.name || "(วัสดุถูกลบแล้ว)")}</span></td>
+          <td class="end num">${fmtNum(p.qty_ordered)} ${esc(p.material?.unit || "")}</td>
+          <td class="end num" style="color:var(--muted)">${fmtNum(p.unit_price)}</td>
+          <td class="end num">${fmtBaht(p.qty_ordered * p.unit_price)}</td>
+          <td><span class="trunc" style="max-width:150px;color:var(--muted)">${esc(p.supplier?.name || "-")}</span></td>
+          <td class="num" style="color:var(--muted)">${p.expected_date ? fmtDate(p.expected_date) : "-"}</td>
+          <td style="white-space:nowrap">${poBadge(p.status)}
+            ${p.received_at ? `<span class="msub" style="display:block">รับ ${fmtDate(p.received_at)}</span>` : ""}</td>
+          <td class="pin">${actions(p)}</td>
+        </tr>`).join("")}</tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="mcard" style="margin-top:16px">${rows.map((p) => `
+    <article class="card" style="padding:14px">
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <div style="min-width:0;flex:1">
+          <div class="num" style="font-weight:500">${esc(p.po_number)}</div>
+          <div class="trunc" style="max-width:100%">${esc(p.material?.name || "(วัสดุถูกลบแล้ว)")}</div>
+          <div style="font-size:12px;color:var(--muted)" class="num">
+            ${fmtNum(p.qty_ordered)} ${esc(p.material?.unit || "")} · ${fmtBaht(p.qty_ordered * p.unit_price)}
+          </div>
+          <div style="font-size:12px;color:var(--muted)">
+            ${esc(p.supplier?.name || "ไม่ระบุซัพพลายเออร์")}${p.expected_date ? ` · กำหนดรับ ${fmtDate(p.expected_date)}` : ""}
+          </div>
+        </div>${poBadge(p.status)}
+      </div>
+      <div style="margin-top:12px">${actions(p)}</div>
+    </article>`).join("")}</div>`}`;
+}
+
+/* ---------- ตั้งค่า ---------- */
+function pageSettings() {
+  const s = site();
+  const a = DB.alert_settings[siteId];
+  const sups = suppliersOf();
+
+  return head("ตั้งค่า", `การแจ้งเตือน ซัพพลายเออร์ และข้อมูลไซต์งาน · ${esc(s.name)}`) + `
+  <section class="card">
+    ${cardHead("แจ้งเตือนสั่งซื้อทางอีเมล", "ระบบตรวจสอบวันละครั้งและส่งสรุปวัสดุที่ถึงจุดสั่งซื้อให้ผู้รับที่กำหนด",
+      `<button class="btn sec sm" data-act="alert-test" ${a.enabled ? "" : "disabled"}>${icon("send", 15)} ส่งทดสอบ</button>`)}
+    <div class="card-body" style="display:flex;flex-direction:column;gap:14px">
+      <label class="radio-card" data-on="${a.enabled ? 1 : 0}" style="cursor:pointer">
+        <input type="checkbox" data-alert="enabled" ${a.enabled ? "checked" : ""} style="margin-top:5px">
+        <span>
+          <span class="row" style="gap:7px;font-weight:500">${icon("bell", 16)} เปิดใช้งานการแจ้งเตือน</span>
+          <span style="display:block;font-size:13px;color:var(--muted)">
+            ในระบบจริงทำงานผ่าน Supabase Edge Function ที่ตั้งเวลาด้วย pg_cron และส่งอีเมลผ่าน Resend
+          </span>
+        </span>
+      </label>
+
+      <div class="field">
+        <label class="label" for="recips">อีเมลผู้รับ</label>
+        <textarea class="textarea" id="recips" dir="ltr" data-alert="recipient_emails"
+          placeholder="purchasing@example.com">${esc(a.recipient_emails.join("\n"))}</textarea>
+        <span class="hint">ใส่ได้หลายอีเมล คั่นด้วยจุลภาค เว้นบรรทัด หรืออัฒภาค</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="field"><label class="label" for="tmode">เงื่อนไขการแจ้ง</label>
+          <select class="select" id="tmode" data-alert="trigger_mode">
+            ${opt("reorder_point", "เมื่อถึงจุดสั่งซื้อ", a.trigger_mode)}
+            ${opt("days", "เมื่อของจะหมดภายใน N วัน", a.trigger_mode)}
+            ${opt("both", "อย่างใดอย่างหนึ่ง", a.trigger_mode)}
+          </select></div>
+        <div class="field"><label class="label" for="dthr">จำนวนวัน (N)</label>
+          <input class="input num" type="number" min="0" step="1" id="dthr" data-alert="days_threshold"
+            value="${a.days_threshold}" ${a.trigger_mode === "reorder_point" ? "disabled" : ""}></div>
+        <div class="field"><label class="label" for="cdown">เว้นการแจ้งซ้ำ (ชม.)</label>
+          <input class="input num" type="number" min="0" step="1" id="cdown" data-alert="cooldown_hours" value="${a.cooldown_hours}">
+          <span class="hint">กันอีเมลซ้ำเรื่องเดิม</span></div>
+      </div>
+
+      <div class="row" style="justify-content:space-between">
+        <span style="font-size:13px;color:var(--muted)">ส่งครั้งล่าสุด: ${a.last_sent_at ? fmtDate(a.last_sent_at) : "ยังไม่เคยส่ง"}</span>
+        <button class="btn" data-act="alert-save">บันทึกการตั้งค่า</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    ${cardHead("ซัพพลายเออร์", `${sups.length} ราย — ใช้จับคู่กับวัสดุและใบสั่งซื้อ`,
+      `<button class="btn sm" data-act="supplier-new">${icon("plus", 15)} เพิ่ม</button>`)}
+    ${sups.length ? `<ul class="list">${sups.map((sp) => `
+      <li style="display:flex;gap:12px;align-items:flex-start">
+        <span style="min-width:0;flex:1">
+          <span class="trunc" style="max-width:100%;font-weight:500">${esc(sp.name)}</span>
+          <span style="display:block;font-size:13px;color:var(--muted)" class="trunc">
+            ${esc([sp.contact, sp.phone, sp.email].filter(Boolean).join(" · ") || "ยังไม่ได้ใส่ข้อมูลติดต่อ")}
+          </span>
+        </span>
+        <span style="display:flex;gap:2px;flex:none">
+          <button class="icon-btn" data-act="supplier-edit" data-id="${sp.id}" aria-label="แก้ไข ${attr(sp.name)}">${icon("pencil", 17)}</button>
+          <button class="icon-btn danger" data-act="supplier-delete" data-id="${sp.id}" aria-label="ลบ ${attr(sp.name)}">${icon("trash", 17)}</button>
+        </span>
+      </li>`).join("")}</ul>`
+      : emptyState("truck", "ยังไม่มีซัพพลายเออร์",
+          "เพิ่มเองที่นี่ หรือระบบจะสร้างให้อัตโนมัติเมื่อนำเข้าไฟล์ที่มีคอลัมน์ซัพพลายเออร์")}
+  </section>
+
+  <section class="card">
+    ${cardHead("ข้อมูลไซต์งาน", "ใช้แสดงในหัวรายงานและอีเมลแจ้งเตือน")}
+    <div class="card-body">
+      <div class="grid-3">
+        <div class="field"><label class="label" for="sname">ชื่อไซต์งาน</label>
+          <input class="input" id="sname" data-site-field="name" value="${attr(s.name)}"></div>
+        <div class="field"><label class="label" for="sloc">สถานที่</label>
+          <input class="input" id="sloc" data-site-field="location" value="${attr(s.location || "")}"></div>
+        <div class="field"><label class="label" for="scode">รหัสโครงการ</label>
+          <input class="input" id="scode" data-site-field="code" value="${attr(s.code || "")}"></div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:14px">
+        <button class="btn" data-act="site-save">บันทึก</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* =============================================================================
+   การเรนเดอร์ ธีม ข้อความแจ้งเตือน กล่องโต้ตอบ และเหตุการณ์ทั้งหมด
+   ============================================================================= */
+const $ = (sel, root = document) => root.querySelector(sel);
+const pageEl = () => document.getElementById("page");
+
+function currentTheme() {
+  const stamped = document.documentElement.getAttribute("data-theme");
+  if (stamped) return stamped;
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function render(keepScroll) {
+  const y = keepScroll ? window.scrollY : 0;
+  const views = { dashboard: pageDashboard, import: pageImport, materials: pageMaterials, orders: pageOrders, settings: pageSettings };
+  pageEl().innerHTML = (views[route] || pageDashboard)();
+  renderShell();
+  renderCharts();
+  window.scrollTo(0, y);
+  const focus = pageEl().querySelector("[data-edit-input]");
+  if (focus) { focus.focus(); focus.select(); }
+}
+
+function go(next) {
+  route = next;
+  ui.matSel.clear();
+  ui.editing = null;
+  document.getElementById("sidebar").dataset.open = "";
+  document.getElementById("menuBtn").setAttribute("aria-expanded", "false");
+  render();
+}
+
+/* ---------- ข้อความแจ้งเตือน ---------- */
+function toast(msg, kind = "ok") {
+  const box = document.getElementById("toasts");
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.innerHTML = `${icon(kind === "err" ? "alert" : kind === "ok" ? "checkCircle" : "file", 17)}<span>${esc(msg)}</span>`;
+  box.appendChild(el);
+  setTimeout(() => el.remove(), kind === "err" ? 6500 : 4000);
+}
+
+/* ---------- กล่องโต้ตอบ ---------- */
+let modalOnSubmit = null;
+function openModal({ title, desc, body, submitLabel, onSubmit, wide, danger }) {
+  modalOnSubmit = onSubmit;
+  document.getElementById("overlay").innerHTML = `
+    <div class="backdrop" data-act="modal-close"></div>
+    <div class="modal ${wide ? "wide" : ""}" role="dialog" aria-modal="true" aria-label="${attr(title)}">
+      <div class="modal-head">
+        <div><h2 class="card-title">${esc(title)}</h2>${desc ? `<p class="card-desc">${esc(desc)}</p>` : ""}</div>
+        <button class="icon-btn" data-act="modal-close" aria-label="ปิด">${icon("x", 17)}</button>
+      </div>
+      <form id="modalForm" class="modal-body">${body}</form>
+      <div class="modal-foot">
+        <button class="btn sec" data-act="modal-close">ยกเลิก</button>
+        <button class="btn ${danger ? "danger" : ""}" form="modalForm" type="submit">${esc(submitLabel)}</button>
+      </div>
+    </div>`;
+  document.body.style.overflow = "hidden";
+  const first = $("#modalForm [autofocus], #modalForm input, #modalForm select");
+  if (first) first.focus();
+}
+function closeModal() {
+  document.getElementById("overlay").innerHTML = "";
+  document.body.style.overflow = "";
+  modalOnSubmit = null;
+}
+
+/* ---------- ฟอร์มในกล่องโต้ตอบ ---------- */
+const numField = (id, label, value, hint) => `
+  <div class="field"><label class="label" for="${id}">${label}</label>
+    <input class="input num" id="${id}" name="${id}" type="number" step="any" min="0" value="${attr(value)}">
+    ${hint ? `<span class="hint">${hint}</span>` : ""}</div>`;
+
+function materialModal(m) {
+  const sups = suppliersOf();
+  openModal({
+    title: m ? "แก้ไขวัสดุ" : "เพิ่มวัสดุใหม่",
+    desc: m ? m.name : "กรอกเฉพาะชื่อวัสดุก็บันทึกได้ ค่าอื่นเติมภายหลังได้",
+    wide: true,
+    submitLabel: m ? "บันทึกการแก้ไข" : "เพิ่มวัสดุ",
+    body: `
+      <div class="field"><label class="label" for="f_name">ชื่อวัสดุ</label>
+        <input class="input" id="f_name" name="name" required autofocus value="${attr(m?.name || "")}"
+               placeholder="เช่น ปูนซีเมนต์ปอร์ตแลนด์ ประเภท 1"></div>
+      <div class="grid-2">
+        <div class="field"><label class="label" for="f_code">รหัสวัสดุ</label>
+          <input class="input" id="f_code" name="code" value="${attr(m?.code || "")}"></div>
+        <div class="field"><label class="label" for="f_cat">หมวดหมู่</label>
+          <input class="input" id="f_cat" name="category" value="${attr(m?.category || "")}" placeholder="เช่น ปูน, เหล็ก"></div>
+        <div class="field"><label class="label" for="f_unit">หน่วยนับ</label>
+          <input class="input" id="f_unit" name="unit" value="${attr(m?.unit || "")}" placeholder="ถุง"></div>
+        <div class="field"><label class="label" for="f_sup">ซัพพลายเออร์</label>
+          <select class="select" id="f_sup" name="supplier_id">
+            <option value="">— ไม่ระบุ —</option>
+            ${sups.map((s) => `<option value="${s.id}" ${m?.supplier_id === s.id ? "selected" : ""}>${esc(s.name)}</option>`).join("")}
+          </select></div>
+        ${numField("qty_on_hand", "จำนวนคงเหลือ", m?.qty_on_hand ?? 0)}
+        ${numField("reorder_point", "จุดสั่งซื้อ", m?.reorder_point ?? 0, "คงเหลือถึงระดับนี้แล้วต้องสั่งเพิ่ม")}
+        ${numField("usage_rate_per_day", "อัตราการใช้ต่อวัน", m?.usage_rate_per_day ?? 0, "ใช้คำนวณว่าของจะหมดในกี่วัน")}
+        ${numField("unit_price", "ราคาต่อหน่วย (บาท)", m?.unit_price ?? 0)}
+        ${numField("lead_time_days", "ระยะเวลารอของ (วัน)", m?.lead_time_days ?? 7, "ใช้คำนวณจำนวนที่แนะนำให้สั่ง")}
+        ${numField("min_order_qty", "จำนวนสั่งขั้นต่ำ", m?.min_order_qty ?? 0)}
+      </div>`,
+    onSubmit(f) {
+      const name = f.name.value.trim();
+      if (!name) return "กรุณากรอกชื่อวัสดุ";
+      const dup = DB.materials.find((x) => x.site_id === siteId && x.id !== m?.id && x.name.toLowerCase() === name.toLowerCase());
+      if (dup) return "มีวัสดุชื่อนี้อยู่แล้วในไซต์งานนี้";
+      const patch = {
+        name, code: f.code.value.trim() || null, category: f.category.value.trim() || null,
+        unit: f.unit.value.trim() || "หน่วย", supplier_id: f.supplier_id.value || null,
+        qty_on_hand: +f.qty_on_hand.value || 0, reorder_point: +f.reorder_point.value || 0,
+        usage_rate_per_day: +f.usage_rate_per_day.value || 0, unit_price: +f.unit_price.value || 0,
+        lead_time_days: Math.round(+f.lead_time_days.value) || 0, min_order_qty: +f.min_order_qty.value || 0,
+      };
+      if (m) Object.assign(DB.materials.find((x) => x.id === m.id), patch);
+      else DB.materials.push({ id: "mat-" + Date.now(), site_id: siteId, ...patch });
+      toast(m ? "บันทึกการแก้ไขแล้ว" : `เพิ่ม "${name}" แล้ว`);
+    },
+  });
+}
+
+function usageModal(m) {
+  openModal({
+    title: "บันทึกการเบิกใช้", desc: m.name, submitLabel: "บันทึกการเบิก",
+    body: `
+      <p class="banner mute">คงเหลือปัจจุบัน <b class="num" style="color:var(--ink)">${fmtNum(m.qty_on_hand)} ${esc(m.unit)}</b></p>
+      <div class="field"><label class="label" for="uq">จำนวนที่เบิก (${esc(m.unit)})</label>
+        <input class="input num" id="uq" name="qty" type="number" step="any" min="0.001" max="${m.qty_on_hand}" required autofocus></div>
+      <div class="field"><label class="label" for="ud">วันที่เบิก</label>
+        <input class="input" id="ud" name="date" type="date" value="${today()}" max="${today()}"></div>
+      <div class="field"><label class="label" for="un">หมายเหตุ</label>
+        <input class="input" id="un" name="note" placeholder="เช่น งานเทพื้นชั้น 2"></div>`,
+    onSubmit(f) {
+      const qty = +f.qty.value;
+      if (!(qty > 0)) return "จำนวนที่เบิกต้องมากกว่า 0";
+      if (qty > m.qty_on_hand) return `เบิกได้ไม่เกินจำนวนคงเหลือ (${fmtNum(m.qty_on_hand)} ${m.unit})`;
+      const mat = DB.materials.find((x) => x.id === m.id);
+      mat.qty_on_hand = Math.max(mat.qty_on_hand - qty, 0);
+      DB.usage_logs.push({ site_id: siteId, material_id: m.id, qty_used: qty, date: f.date.value || today() });
+      toast(`บันทึกการเบิก ${fmtNum(qty)} ${m.unit} แล้ว`);
+    },
+  });
+}
+
+function supplierModal(sp) {
+  openModal({
+    title: sp ? "แก้ไขซัพพลายเออร์" : "เพิ่มซัพพลายเออร์", submitLabel: "บันทึก",
+    body: `
+      <div class="field"><label class="label" for="sp_n">ชื่อ</label>
+        <input class="input" id="sp_n" name="name" required autofocus value="${attr(sp?.name || "")}"></div>
+      <div class="field"><label class="label" for="sp_c">ผู้ติดต่อ</label>
+        <input class="input" id="sp_c" name="contact" value="${attr(sp?.contact || "")}"></div>
+      <div class="field"><label class="label" for="sp_e">อีเมล</label>
+        <input class="input" id="sp_e" name="email" type="email" dir="ltr" value="${attr(sp?.email || "")}"></div>
+      <div class="field"><label class="label" for="sp_p">โทรศัพท์</label>
+        <input class="input" id="sp_p" name="phone" dir="ltr" value="${attr(sp?.phone || "")}"></div>`,
+    onSubmit(f) {
+      const name = f.name.value.trim();
+      if (!name) return "กรุณากรอกชื่อซัพพลายเออร์";
+      const patch = { name, contact: f.contact.value.trim() || null, email: f.email.value.trim() || null, phone: f.phone.value.trim() || null };
+      if (sp) Object.assign(DB.suppliers.find((x) => x.id === sp.id), patch);
+      else DB.suppliers.push({ id: "sup-" + Date.now(), site_id: siteId, ...patch });
+      toast(sp ? "บันทึกการแก้ไขแล้ว" : "เพิ่มซัพพลายเออร์แล้ว");
+    },
+  });
+}
+
+function confirmModal(title, desc, submitLabel, onOk) {
+  openModal({ title, desc, submitLabel, danger: true, body: `<p style="color:var(--muted)">การกระทำนี้ย้อนกลับไม่ได้</p>`,
+    onSubmit() { onOk(); } });
+}
+
+/* ---------- นำเข้าไฟล์ ---------- */
+function loadCsvText(text, fileName) {
+  const parsed = parseCsv(text);
+  if (!parsed.headers.length) return toast("ไม่พบหัวตารางในไฟล์", "err");
+  if (!parsed.rows.length) return toast("ไม่พบข้อมูลในไฟล์ (มีแต่หัวตาราง)", "err");
+  ui.imp = { step: "map", fileName, headers: parsed.headers, rows: parsed.rows,
+             mapping: autoDetectMapping(parsed.headers), mode: "upsert", summary: null };
+  render();
+}
+
+function handleFile(file) {
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".xlsx") || name.endsWith(".xlsm")) {
+    return toast("prototype นี้อ่านได้เฉพาะ .csv — แอปจริงแปลง .xlsx ให้ฝั่งเซิร์ฟเวอร์ด้วย ExcelJS", "err");
+  }
+  if (!name.endsWith(".csv") && !name.endsWith(".txt") && file.type !== "text/csv") {
+    return toast("รองรับเฉพาะไฟล์ .csv", "err");
+  }
+  const reader = new FileReader();
+  reader.onload = () => loadCsvText(String(reader.result), file.name);
+  reader.onerror = () => toast("อ่านไฟล์ไม่สำเร็จ", "err");
+  reader.readAsText(file, "utf-8");
+}
+
+function commitImport() {
+  const { rows } = applyMapping(ui.imp.rows, ui.imp.mapping);
+  const mode = ui.imp.mode;
+  let inserted = 0, updated = 0, skipped = 0, newSups = 0;
+
+  if (mode === "replace") {
+    const ids = new Set(DB.materials.filter((m) => m.site_id === siteId).map((m) => m.id));
+    DB.materials = DB.materials.filter((m) => !ids.has(m.id));
+    DB.purchase_orders = DB.purchase_orders.filter((p) => !ids.has(p.material_id));
+    DB.usage_logs = DB.usage_logs.filter((l) => !ids.has(l.material_id));
+  }
+
+  for (const r of rows) {
+    let supplierId = null;
+    if (r.supplier_name) {
+      let sp = DB.suppliers.find((s) => s.site_id === siteId && s.name === r.supplier_name);
+      if (!sp) {
+        sp = { id: "sup-" + Date.now() + "-" + newSups, site_id: siteId, name: r.supplier_name, contact: null, email: null, phone: null };
+        DB.suppliers.push(sp);
+        newSups++;
+      }
+      supplierId = sp.id;
+    }
+    const existing = DB.materials.find((m) => m.site_id === siteId && m.name.toLowerCase() === r.name.toLowerCase());
+    if (existing) {
+      if (mode === "insert") { skipped++; continue; }
+      Object.assign(existing, {
+        unit: r.unit, qty_on_hand: r.qty_on_hand, reorder_point: r.reorder_point,
+        usage_rate_per_day: r.usage_rate_per_day, unit_price: r.unit_price,
+        lead_time_days: r.lead_time_days, min_order_qty: r.min_order_qty,
+        code: r.code ?? existing.code, category: r.category ?? existing.category,
+        supplier_id: supplierId ?? existing.supplier_id,
+      });
+      updated++;
+    } else {
+      DB.materials.push({
+        id: "mat-" + Date.now() + "-" + inserted, site_id: siteId, name: r.name, code: r.code,
+        category: r.category, unit: r.unit, qty_on_hand: r.qty_on_hand, reorder_point: r.reorder_point,
+        usage_rate_per_day: r.usage_rate_per_day, unit_price: r.unit_price,
+        lead_time_days: r.lead_time_days, min_order_qty: r.min_order_qty, supplier_id: supplierId,
+      });
+      inserted++;
+    }
+  }
+  ui.imp.summary = { inserted, updated, skipped, suppliers: newSups };
+  ui.imp.step = "done";
+  render();
+}
+
+/* ---------- แก้ไขในตาราง ---------- */
+function commitEdit(input) {
+  const e = ui.editing;
+  if (!e) return;
+  const m = DB.materials.find((x) => x.id === e.id);
+  ui.editing = null;
+  if (!m) return render(true);
+
+  const raw = input.value.trim();
+  if (e.field === "name" || e.field === "unit") {
+    if (!raw) { toast(e.field === "name" ? "ชื่อวัสดุห้ามว่าง" : "หน่วยห้ามว่าง", "err"); return render(true); }
+    m[e.field] = raw;
+  } else {
+    const n = Number(raw.replace(/,/g, ""));
+    if (!Number.isFinite(n)) { toast("กรุณากรอกเป็นตัวเลข", "err"); return render(true); }
+    if (n < 0) { toast("ค่าต้องไม่ติดลบ", "err"); return render(true); }
+    m[e.field] = e.field === "lead_time_days" ? Math.round(n) : n;
+  }
+  render(true);
+}
+
+/* ---------- เหตุการณ์ ---------- */
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("[data-act], [data-nav], [data-site], [data-sort], [data-edit]");
+
+  // ปิดเมนูเลือกไซต์เมื่อคลิกที่อื่น
+  if (ui.siteMenu && !ev.target.closest("#siteSwitch")) { ui.siteMenu = false; renderShell(); }
+  if (!t) return;
+
+  if (t.dataset.nav) {
+    if (t.dataset.status) { ui.matStatus = t.dataset.status; }
+    return go(t.dataset.nav);
+  }
+  if (t.dataset.site) { siteId = t.dataset.site; ui.siteMenu = false; ui.matSel.clear(); ui.reorderSel.clear(); ui.reorderQty = {}; return render(); }
+  if (t.dataset.sort) {
+    const k = t.dataset.sort;
+    ui.matSort = ui.matSort.key === k
+      ? { key: k, dir: ui.matSort.dir === "asc" ? "desc" : "asc" }
+      : { key: k, dir: k === "name" || k === "status" ? "asc" : "desc" };
+    return render(true);
+  }
+  if (t.dataset.edit) { ui.editing = { id: t.dataset.id, field: t.dataset.edit }; return render(true); }
+
+  const act = t.dataset.act;
+  const id = t.dataset.id;
+  const mat = () => materialRows().find((m) => m.id === id);
+
+  switch (act) {
+    case "theme": {
+      const next = currentTheme() === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      renderShell(); renderCharts();
+      break;
+    }
+    case "site-menu": ui.siteMenu = !ui.siteMenu; renderShell(); break;
+    case "modal-close": closeModal(); break;
+
+    case "clear-filters":
+      ui.matSearch = ""; ui.matStatus = "all"; ui.matSupplier = "all"; ui.matCategory = "all"; render(); break;
+    case "sel-clear": ui.matSel.clear(); render(true); break;
+    case "sel-delete": {
+      const ids = [...ui.matSel];
+      confirmModal(`ลบวัสดุ ${ids.length} รายการ?`,
+        "ประวัติการเบิกและใบสั่งซื้อที่ผูกกับวัสดุเหล่านี้จะถูกลบไปด้วย", "ลบทั้งหมด", () => {
+          const set = new Set(ids);
+          DB.materials = DB.materials.filter((m) => !set.has(m.id));
+          DB.purchase_orders = DB.purchase_orders.filter((p) => !set.has(p.material_id));
+          DB.usage_logs = DB.usage_logs.filter((l) => !set.has(l.material_id));
+          ui.matSel.clear();
+          toast(`ลบแล้ว ${ids.length} รายการ`);
+        });
+      break;
+    }
+    case "material-new": materialModal(null); break;
+    case "material-edit": materialModal(DB.materials.find((m) => m.id === id)); break;
+    case "usage": usageModal(mat()); break;
+
+    case "recalc": {
+      let n = 0;
+      const from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+      for (const m of DB.materials.filter((x) => x.site_id === siteId)) {
+        const used = DB.usage_logs.filter((l) => l.material_id === m.id && l.date >= from)
+          .reduce((s, l) => s + l.qty_used, 0);
+        if (used <= 0) continue;
+        const rate = Math.round((used / 30) * 1000) / 1000;
+        if (rate !== m.usage_rate_per_day) { m.usage_rate_per_day = rate; n++; }
+      }
+      toast(n ? `อัปเดตอัตราการใช้ต่อวันจากประวัติจริง ${n} รายการ` : "ยังไม่มีประวัติการเบิกใช้ 30 วันล่าสุดให้คำนวณ", n ? "ok" : "info");
+      render(true);
+      break;
+    }
+    case "export":
+      toast(`ใน prototype ยังไม่ส่งออกไฟล์จริง — แอปจริงดาวน์โหลด .xlsx ${t.dataset.what === "po" ? "ของใบสั่งซื้อ" : "ของรายการวัสดุ"} พร้อมหัวตารางภาษาไทย`, "info");
+      break;
+    case "print":
+      toast("แอปจริงเปิดหน้ารายงานสำหรับพิมพ์ แล้วเลือก \"บันทึกเป็น PDF\" ในหน้าต่างพิมพ์", "info");
+      break;
+
+    case "pick-file": document.getElementById("fileInput").click(); break;
+    case "sample-file": loadCsvText(SAMPLE_CSV, "material-template.csv"); break;
+    case "import-reset": ui.imp = { step: "upload", fileName: "", headers: [], rows: [], mapping: {}, mode: "upsert", summary: null }; render(); break;
+    case "import-review": ui.imp.step = "review"; render(); break;
+    case "import-back": ui.imp.step = "map"; render(); break;
+    case "import-commit": commitImport(); break;
+
+    case "reorder-all": {
+      const cands = materialRows().filter((m) => m.suggested_order_qty > 0);
+      if (cands.every((m) => ui.reorderSel.has(m.id))) ui.reorderSel.clear();
+      else cands.forEach((m) => ui.reorderSel.add(m.id));
+      render(true);
+      break;
+    }
+    case "po-create": {
+      const cands = materialRows().filter((m) => m.suggested_order_qty > 0 && ui.reorderSel.has(m.id));
+      let seq = DB.purchase_orders.length + 1;
+      const stamp = new Date();
+      const prefix = "PO-" + String(stamp.getFullYear() % 100).padStart(2, "0") + String(stamp.getMonth() + 1).padStart(2, "0") + "-";
+      for (const m of cands) {
+        const q = Number(ui.reorderQty[m.id] !== undefined ? ui.reorderQty[m.id] : m.suggested_order_qty);
+        if (!(q > 0)) { toast(`จำนวนที่สั่งของ "${m.name}" ไม่ถูกต้อง`, "err"); return; }
+        DB.purchase_orders.push({
+          id: "po-" + Date.now() + "-" + seq, site_id: siteId,
+          po_number: prefix + String(90000 + seq++).slice(1),
+          material_id: m.id, supplier_id: m.supplier_id, qty_ordered: q, unit_price: m.unit_price,
+          status: "pending", expected_date: ui.reorderDate || null, received_at: null, note: null,
+          created_at: new Date().toISOString(),
+        });
+      }
+      toast(`สร้างใบขอซื้อ ${cands.length} ใบแล้ว`);
+      ui.reorderSel.clear(); ui.reorderQty = {};
+      render(true);
+      break;
+    }
+    case "po-status": {
+      const po = DB.purchase_orders.find((p) => p.id === id);
+      const to = t.dataset.to;
+      const m = DB.materials.find((x) => x.id === po.material_id);
+      if (to === "received") {
+        confirmModal("รับของเข้าคลัง?",
+          `${m ? m.name : ""} จำนวน ${fmtNum(po.qty_ordered)} ${m ? m.unit : ""} — ยอดคงเหลือจะถูกบวกเพิ่มทันที`,
+          "รับของ", () => {
+            if (m) m.qty_on_hand += po.qty_ordered;
+            po.status = "received";
+            po.received_at = new Date().toISOString();
+            toast(`รับของเข้าคลังแล้ว — เพิ่มสต๊อก ${fmtNum(po.qty_ordered)} ${m ? m.unit : ""}`);
+          });
+      } else if (to === "cancelled") {
+        confirmModal(`ยกเลิกใบสั่งซื้อ ${po.po_number}?`, "รายการนี้จะไม่ถูกนับเป็นของที่สั่งค้างอีกต่อไป", "ยกเลิกใบสั่งซื้อ", () => {
+          po.status = "cancelled";
+          toast("ยกเลิกใบสั่งซื้อแล้ว");
+        });
+      } else {
+        po.status = to;
+        toast(`เปลี่ยนสถานะเป็น "${PO_LABEL[to]}" แล้ว`);
+        render(true);
+      }
+      break;
+    }
+    case "po-delete": {
+      const po = DB.purchase_orders.find((p) => p.id === id);
+      confirmModal(`ลบใบสั่งซื้อ ${po.po_number}?`, "", "ลบใบสั่งซื้อ", () => {
+        DB.purchase_orders = DB.purchase_orders.filter((p) => p.id !== id);
+        toast("ลบใบสั่งซื้อแล้ว");
+      });
+      break;
+    }
+
+    case "supplier-new": supplierModal(null); break;
+    case "supplier-edit": supplierModal(DB.suppliers.find((s) => s.id === id)); break;
+    case "supplier-delete": {
+      const sp = DB.suppliers.find((s) => s.id === id);
+      confirmModal(`ลบ "${sp.name}"?`, "วัสดุที่ผูกกับซัพพลายเออร์รายนี้จะถูกตั้งเป็น \"ไม่ระบุ\"", "ลบ", () => {
+        DB.suppliers = DB.suppliers.filter((s) => s.id !== id);
+        DB.materials.forEach((m) => { if (m.supplier_id === id) m.supplier_id = null; });
+        toast("ลบซัพพลายเออร์แล้ว");
+      });
+      break;
+    }
+    case "alert-save": {
+      const a = DB.alert_settings[siteId];
+      const raw = $("#recips").value;
+      const emails = raw.split(/[,\n;]/).map((s) => s.trim()).filter(Boolean);
+      const bad = emails.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+      if (bad.length) return toast(`อีเมลไม่ถูกต้อง: ${bad.join(", ")}`, "err");
+      a.recipient_emails = [...new Set(emails)];
+      a.trigger_mode = $("#tmode").value;
+      a.days_threshold = Math.max(0, Math.round(+$("#dthr").value || 0));
+      a.cooldown_hours = Math.max(0, Math.round(+$("#cdown").value || 0));
+      toast("บันทึกการตั้งค่าแจ้งเตือนแล้ว");
+      render(true);
+      break;
+    }
+    case "alert-test": {
+      const a = DB.alert_settings[siteId];
+      if (!a.recipient_emails.length) return toast("ยังไม่ได้ใส่อีเมลผู้รับ", "err");
+      const n = materialRows().filter((m) => m.status !== "ok").length;
+      a.last_sent_at = new Date().toISOString();
+      toast(`prototype: จำลองการส่งถึง ${a.recipient_emails.length} อีเมล — วัสดุ ${n} รายการ`, "info");
+      render(true);
+      break;
+    }
+    case "site-save": {
+      const s = site();
+      const name = $("#sname").value.trim();
+      if (!name) return toast("กรุณากรอกชื่อไซต์งาน", "err");
+      s.name = name;
+      s.location = $("#sloc").value.trim() || null;
+      s.code = $("#scode").value.trim() || null;
+      toast("บันทึกข้อมูลไซต์งานแล้ว");
+      render(true);
+      break;
+    }
+  }
+});
+
+/* การพิมพ์ในช่องค้นหา / ตัวกรอง / จำนวนที่จะสั่ง */
+document.addEventListener("input", (ev) => {
+  const el = ev.target;
+  if (el.id === "matSearch") { ui.matSearch = el.value; return rerenderKeepFocus(el); }
+  if (el.id === "poSearch") { ui.poSearch = el.value; return rerenderKeepFocus(el); }
+  if (el.dataset.reorderQty) { ui.reorderQty[el.dataset.reorderQty] = el.value; return rerenderKeepFocus(el); }
+});
+
+document.addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.dataset.filter) { ui[el.dataset.filter] = el.value; return render(true); }
+  if (el.dataset.map) { ui.imp.mapping[el.dataset.map] = el.value || null; return render(true); }
+  if (el.dataset.act === "import-mode") { ui.imp.mode = el.value; return render(true); }
+  if (el.dataset.sel) { el.checked ? ui.matSel.add(el.dataset.sel) : ui.matSel.delete(el.dataset.sel); return render(true); }
+  if (el.dataset.act === "sel-all") {
+    const rows = filteredMaterials();
+    el.checked ? rows.forEach((m) => ui.matSel.add(m.id)) : ui.matSel.clear();
+    return render(true);
+  }
+  if (el.dataset.reorder) { el.checked ? ui.reorderSel.add(el.dataset.reorder) : ui.reorderSel.delete(el.dataset.reorder); return render(true); }
+  if (el.id === "expDate") { ui.reorderDate = el.value; return render(true); }
+  if (el.dataset.alert === "enabled") {
+    DB.alert_settings[siteId].enabled = el.checked;
+    toast(el.checked ? "เปิดการแจ้งเตือนแล้ว" : "ปิดการแจ้งเตือนแล้ว", "info");
+    return render(true);
+  }
+  if (el.dataset.alert === "trigger_mode") { DB.alert_settings[siteId].trigger_mode = el.value; return render(true); }
+  if (el.id === "fileInput") { handleFile(el.files[0]); el.value = ""; }
+});
+
+/** ช่องค้นหาจะถูกวาดใหม่ทุกครั้ง — คืนโฟกัสและตำแหน่งเคอร์เซอร์ให้ผู้ใช้พิมพ์ต่อได้ */
+function rerenderKeepFocus(el) {
+  const sel = el.id ? "#" + el.id : `[data-reorder-qty="${el.dataset.reorderQty}"]`;
+  const pos = el.selectionStart;
+  render(true);
+  const next = pageEl().querySelector(sel);
+  if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch {} }
+}
+
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    if (document.getElementById("overlay").innerHTML) return closeModal();
+    if (ui.editing) { ui.editing = null; return render(true); }
+  }
+  if (ev.target.dataset?.editInput && ev.key === "Enter") { ev.preventDefault(); commitEdit(ev.target); }
+});
+
+document.addEventListener("focusout", (ev) => {
+  if (ev.target.dataset?.editInput && ui.editing) commitEdit(ev.target);
+});
+
+document.addEventListener("submit", (ev) => {
+  if (ev.target.id !== "modalForm") return;
+  ev.preventDefault();
+  const err = modalOnSubmit ? modalOnSubmit(ev.target.elements) : null;
+  if (err) return toast(err, "err");
+  closeModal();
+  render(true);
+});
+
+/* ลากไฟล์มาวาง */
+let dragDepth = 0;
+document.addEventListener("dragenter", (ev) => {
+  const dz = document.getElementById("dropzone");
+  if (!dz) return;
+  ev.preventDefault(); dragDepth++; dz.dataset.drag = "1";
+});
+document.addEventListener("dragleave", (ev) => {
+  const dz = document.getElementById("dropzone");
+  if (!dz) return;
+  ev.preventDefault(); if (--dragDepth <= 0) dz.dataset.drag = "";
+});
+document.addEventListener("dragover", (ev) => { if (document.getElementById("dropzone")) ev.preventDefault(); });
+document.addEventListener("drop", (ev) => {
+  const dz = document.getElementById("dropzone");
+  if (!dz) return;
+  ev.preventDefault(); dragDepth = 0; dz.dataset.drag = "";
+  handleFile(ev.dataTransfer.files?.[0]);
+});
+
+/* เมนูบนมือถือ */
+document.getElementById("menuBtn").addEventListener("click", () => {
+  const sb = document.getElementById("sidebar");
+  const open = sb.dataset.open !== "1";
+  sb.dataset.open = open ? "1" : "";
+  document.getElementById("menuBtn").setAttribute("aria-expanded", String(open));
+});
+
+/* crosshair + tooltip ของกราฟแนวโน้ม */
+const tip = document.createElement("div");
+tip.style.cssText = "position:fixed;z-index:70;pointer-events:none;display:none;padding:7px 11px;border-radius:10px;" +
+  "border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:12.5px;box-shadow:var(--shadow-lg);white-space:nowrap";
+document.body.appendChild(tip);
+document.addEventListener("mousemove", (ev) => {
+  const hit = ev.target.closest?.(".hit");
+  const cross = document.getElementById("crosshair");
+  if (!hit) { tip.style.display = "none"; if (cross) cross.setAttribute("opacity", "0"); return; }
+  tip.textContent = hit.dataset.tip;
+  tip.style.display = "block";
+  const w = tip.offsetWidth;
+  tip.style.left = Math.min(Math.max(ev.clientX - w / 2, 8), innerWidth - w - 8) + "px";
+  tip.style.top = (ev.clientY - tip.offsetHeight - 12) + "px";
+  if (cross) { cross.setAttribute("x1", hit.dataset.cx); cross.setAttribute("x2", hit.dataset.cx); cross.setAttribute("opacity", "1"); }
+});
+
+/* วาดกราฟใหม่เมื่อขนาดหน้าจอเปลี่ยน */
+let rt;
+addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderCharts, 140); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderShell(); renderCharts(); });
+
+render();
+
+</script>

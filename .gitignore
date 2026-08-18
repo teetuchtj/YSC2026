@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# prototype build outputs (สร้างใหม่ได้ด้วย node prototype/build.mjs)
+/prototype/standalone.html
