@@ -1,0 +1,1 @@
+[{"site_id":"aaaaaaaa-0000-4000-8000-000000000001","enabled":true,"recipient_emails":["purchasing@example.com","site-manager@example.com"],"trigger_mode":"both","days_threshold":7,"cooldown_hours":24,"last_sent_at":null,"updated_at":"2026-08-18T05:17:45.038753+00:00"}]

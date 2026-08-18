@@ -169,7 +169,7 @@ export function PoTable({
         <>
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[940px] text-sm">
+              <table className="w-full min-w-[1120px] text-sm">
                 <thead>
                   <tr className="border-b border-border bg-surface-muted/50 text-left text-xs text-muted-foreground">
                     <th className="px-4 py-2.5 font-medium">เลขที่</th>
@@ -180,7 +180,10 @@ export function PoTable({
                     <th className="px-4 py-2.5 font-medium">ซัพพลายเออร์</th>
                     <th className="px-4 py-2.5 font-medium">กำหนดรับ</th>
                     <th className="px-4 py-2.5 font-medium">สถานะ</th>
-                    <th className="px-4 py-2.5 text-right font-medium">จัดการ</th>
+                    {/* ตรึงคอลัมน์จัดการไว้ขวาสุด ตารางกว้างเกินจอจึงต้องเลื่อนแนวนอน */}
+                    <th className="sticky right-0 z-10 w-[230px] bg-surface-muted px-4 py-2.5 text-right font-medium">
+                      จัดการ
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -206,7 +209,7 @@ export function PoTable({
                       <td className="px-4 py-2.5 text-right tabular">
                         {fmtCurrency(Number(po.qty_ordered) * Number(po.unit_price))}
                       </td>
-                      <td className="max-w-[160px] px-4 py-2.5">
+                      <td className="max-w-[170px] min-w-[130px] px-4 py-2.5">
                         <span className="block truncate text-muted-foreground">
                           {po.suppliers?.name ?? "-"}
                         </span>
@@ -222,7 +225,7 @@ export function PoTable({
                           </span>
                         ) : null}
                       </td>
-                      <td className="px-4 py-2.5">
+                      <td className="sticky right-0 z-10 w-[230px] bg-surface px-4 py-2.5 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]">
                         <PoActions
                           po={po}
                           busy={busyId === po.id}

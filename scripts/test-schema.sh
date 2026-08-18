@@ -18,7 +18,14 @@ cleanup() { "$PGBIN/pg_ctl" -D "$PGD" stop -m immediate >/dev/null 2>&1 || true;
 trap cleanup EXIT
 
 "$PGBIN/initdb" -D "$PGD" -U postgres --auth=trust >/dev/null
-"$PGBIN/pg_ctl" -D "$PGD" -o "-p $PORT -k $SOCK" -l "$PGD/../pg.log" start >/dev/null
+
+if ! "$PGBIN/pg_ctl" -D "$PGD" -o "-p $PORT -k $SOCK" -l "$PGD/../pg.log" start >/dev/null; then
+  echo "เริ่ม PostgreSQL ชั่วคราวไม่สำเร็จ — พอร์ต $PORT อาจถูกใช้อยู่" >&2
+  echo "ลองระบุพอร์ตอื่น เช่น  PGPORT_TEST=55433 ./scripts/test-schema.sh" >&2
+  echo "--- log ---" >&2
+  tail -20 "$PGD/../pg.log" >&2 || true
+  exit 1
+fi
 sleep 2
 
 psql() { "$PGBIN/psql" -h "$SOCK" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 "$@"; }

@@ -76,20 +76,23 @@ export function StockVsReorderChart({ materials }: { materials: MaterialRow[] })
   }
 
   const maxPercent = Math.max(150, ...data.map((d) => d.percent));
+  // ขีดแกนเป็นเลขกลมทุก 50% อ่านง่ายกว่าให้ Recharts แบ่งเอง (0, 55, 110, 165…)
+  const ticks = Array.from({ length: Math.floor(maxPercent / 50) + 1 }, (_, i) => i * 50);
 
   return (
     <div>
-      <div style={{ height: Math.max(data.length * 38 + 40, 200) }}>
+      <div style={{ height: Math.max(data.length * 38 + 64, 220) }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={data}
             layout="vertical"
-            margin={{ top: 8, right: 56, bottom: 8, left: 8 }}
+            margin={{ top: 24, right: 56, bottom: 8, left: 8 }}
             barCategoryGap={8}
           >
             <XAxis
               type="number"
               domain={[0, maxPercent]}
+              ticks={ticks}
               tickFormatter={(v: number) => `${v}%`}
               stroke={theme["chart-axis"]}
               tick={{ fill: theme["muted-foreground"], fontSize: 11 }}

@@ -104,8 +104,9 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-thai), "Noto Sans Thai", "IBM Plex Sans Thai", Tahoma, sans-serif;
-  /* ภาษาไทยไม่มีเว้นวรรคระหว่างคำ — ให้เบราว์เซอร์ตัดคำตามพจนานุกรม */
-  word-break: break-word;
+  /* ภาษาไทยไม่มีเว้นวรรคระหว่างคำ — ให้เบราว์เซอร์ตัดบรรทัดตามพจนานุกรม
+     ใช้ line-break อย่างเดียว ไม่ใช้ word-break เพราะจะไปหั่นตัวเลขและคำสั้น
+     ในตารางกลางคำ เช่น "฿12,460" กลายเป็น "฿12,46" ขึ้นบรรทัดใหม่ "0" */
   line-break: loose;
 }
 
@@ -113,9 +114,15 @@ body {
   line-height: 1.7;
 }
 
-/* ตัวเลขในตารางให้กว้างเท่ากันทุกหลัก อ่านเทียบกันง่าย */
+/* ตัวเลขในตารางให้กว้างเท่ากันทุกหลัก อ่านเทียบกันง่าย และห้ามตัดกลางตัวเลข */
 .tabular {
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* หัวตารางสั้นอยู่แล้ว ปล่อยให้ขึ้นบรรทัดใหม่จะอ่านยากกว่า — ตารางเลื่อนแนวนอนได้ */
+th {
+  white-space: nowrap;
 }
 
 input,

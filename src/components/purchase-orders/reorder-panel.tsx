@@ -128,7 +128,7 @@ export function ReorderPanel({
               key={m.id}
               className={cn("px-4 py-3 transition-colors", isSelected && "bg-surface-muted/50")}
             >
-              <div className="flex flex-wrap items-start gap-3">
+              <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
                 <input
                   type="checkbox"
                   checked={isSelected}
@@ -142,7 +142,9 @@ export function ReorderPanel({
                   aria-label={`เลือก ${m.name} เพื่อสั่งซื้อ`}
                 />
 
-                <div className="min-w-0 flex-1">
+                {/* basis ขั้นต่ำกันไม่ให้คอลัมน์ชื่อถูกบีบจนเหลือตัวอักษรเดียวบนจอแคบ
+                    — เมื่อไม่พอ กลุ่มช่องจำนวนจะตกลงบรรทัดใหม่แทน */}
+                <div className="min-w-0 flex-1 basis-56">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-medium text-foreground">{m.name}</p>
                     <StatusBadge status={m.status} />
@@ -157,8 +159,8 @@ export function ReorderPanel({
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <div className="w-32">
+                <div className="flex w-full items-center gap-2 sm:w-auto">
+                  <div className="w-28 sm:w-32">
                     <label className="sr-only" htmlFor={`qty-${m.id}`}>
                       จำนวนที่จะสั่งของ {m.name}
                     </label>
@@ -175,8 +177,10 @@ export function ReorderPanel({
                       className="text-right tabular"
                     />
                   </div>
-                  <span className="w-10 shrink-0 text-[13px] text-muted-foreground">{m.unit}</span>
-                  <span className="w-24 shrink-0 text-right text-[13px] text-muted-foreground tabular">
+                  <span className="w-12 shrink-0 whitespace-nowrap text-[13px] text-muted-foreground">
+                    {m.unit}
+                  </span>
+                  <span className="ml-auto w-24 shrink-0 text-right text-[13px] text-muted-foreground tabular sm:ml-0">
                     {fmtCurrency(qty * Number(m.unit_price))}
                   </span>
                 </div>

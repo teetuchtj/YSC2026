@@ -368,7 +368,7 @@ export function MaterialsTable({
           {/* ตาราง — จอกลางขึ้นไป */}
           <Card className="hidden overflow-hidden md:block">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1080px] text-sm">
+              <table className="w-full min-w-[1180px] text-sm">
                 <thead>
                   <tr className="border-b border-border bg-surface-muted/50 text-left text-xs text-muted-foreground">
                     <th className="w-10 px-3 py-2.5">
@@ -394,7 +394,8 @@ export function MaterialsTable({
                     <th className="px-3 py-2.5 text-right font-medium">ราคา/หน่วย</th>
                     <SortableTh sortKey="stock_value" sort={sort} onSort={toggleSort} align="right" />
                     <th className="px-3 py-2.5 font-medium">ซัพพลายเออร์</th>
-                    <th className="w-20 px-3 py-2.5" />
+                    {/* ตรึงคอลัมน์จัดการไว้ขวาสุด ตารางกว้างเกินจอจึงต้องเลื่อนแนวนอน */}
+                    <th className="sticky right-0 z-10 w-20 bg-surface-muted px-3 py-2.5" />
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -440,7 +441,7 @@ export function MaterialsTable({
                         />
                       </td>
 
-                      <td className="px-3 py-2">
+                      <td className="whitespace-nowrap px-3 py-2">
                         <EditableCell
                           ariaLabel={`หน่วยของ ${m.name}`}
                           value={m.unit}
@@ -487,7 +488,7 @@ export function MaterialsTable({
                         </span>
                       </td>
 
-                      <td className="px-3 py-2">
+                      <td className="whitespace-nowrap px-3 py-2">
                         <StatusBadge status={m.status} />
                       </td>
 
@@ -519,13 +520,13 @@ export function MaterialsTable({
                         {fmtCurrency(m.stock_value)}
                       </td>
 
-                      <td className="max-w-[160px] px-3 py-2">
+                      <td className="max-w-[170px] min-w-[130px] px-3 py-2">
                         <span className="block truncate text-muted-foreground">
                           {m.supplier_name ?? "-"}
                         </span>
                       </td>
 
-                      <td className="px-3 py-2">
+                      <td className="sticky right-0 z-10 bg-surface px-3 py-2 shadow-[-8px_0_8px_-8px_rgba(15,23,42,0.15)]">
                         <div className="flex justify-end gap-0.5">
                           <button
                             type="button"
