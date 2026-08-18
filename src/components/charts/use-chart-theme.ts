@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useDarkMode } from "@/components/use-dark-mode";
 
 const TOKENS = [
   "chart-ok",
@@ -18,7 +19,8 @@ const TOKENS = [
 
 export type ChartTheme = Record<(typeof TOKENS)[number], string>;
 
-const FALLBACK: ChartTheme = {
+/** ค่าสำรองเมื่อยังอ่าน CSS ไม่ได้ (เรนเดอร์ฝั่งเซิร์ฟเวอร์) — ตรงกับโทเคนใน globals.css */
+const LIGHT_FALLBACK: ChartTheme = {
   "chart-ok": "#059669",
   "chart-low": "#ca8a04",
   "chart-critical": "#dc2626",
@@ -32,9 +34,23 @@ const FALLBACK: ChartTheme = {
   border: "#e2e8f0",
 };
 
-function read(): ChartTheme {
+const DARK_FALLBACK: ChartTheme = {
+  "chart-ok": "#0ea371",
+  "chart-low": "#c98500",
+  "chart-critical": "#e34948",
+  "chart-series-1": "#3987e5",
+  "chart-series-2": "#d95926",
+  "chart-grid": "#23324c",
+  "chart-axis": "#64748b",
+  surface: "#111c30",
+  foreground: "#e2e8f0",
+  "muted-foreground": "#94a3b8",
+  border: "#24334d",
+};
+
+function readTokens(dark: boolean): ChartTheme {
   const styles = getComputedStyle(document.documentElement);
-  const out = { ...FALLBACK };
+  const out = { ...(dark ? DARK_FALLBACK : LIGHT_FALLBACK) };
   for (const token of TOKENS) {
     const value = styles.getPropertyValue(`--${token}`).trim();
     if (value) out[token] = value;
@@ -43,22 +59,14 @@ function read(): ChartTheme {
 }
 
 /**
- * อ่านสีจริงจาก CSS custom properties แล้วส่งเป็นค่าสีให้ Recharts
+ * อ่านสีจริงจาก CSS custom properties แล้วส่งให้ Recharts
  * (Recharts เขียนสีลงใน SVG attribute โดยตรง จึงต้องเป็นค่าสีจริง ไม่ใช่ var())
- * ติดตามการสลับโหมดสว่าง/มืดผ่าน MutationObserver บน <html class="dark">
+ * คำนวณใหม่เมื่อสลับโหมดสว่าง/มืดเท่านั้น
  */
 export function useChartTheme(): ChartTheme {
-  const [theme, setTheme] = React.useState<ChartTheme>(FALLBACK);
-
-  React.useEffect(() => {
-    setTheme(read());
-    const observer = new MutationObserver(() => setTheme(read()));
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => observer.disconnect();
-  }, []);
-
-  return theme;
+  const dark = useDarkMode();
+  return React.useMemo(() => {
+    if (typeof document === "undefined") return dark ? DARK_FALLBACK : LIGHT_FALLBACK;
+    return readTokens(dark);
+  }, [dark]);
 }

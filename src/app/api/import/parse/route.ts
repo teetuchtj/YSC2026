@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { MAX_ROWS, parseCsv, parseExcel, stripBom, type ParseResponse } from "@/lib/file-parse";
+import { parseCsv, parseExcel, stripBom, type ParseResponse } from "@/lib/file-parse";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

@@ -43,10 +43,6 @@ export function AppShell({
   const [menuOpen, setMenuOpen] = React.useState(false);
   const pathname = usePathname();
 
-  React.useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
-
   const nav = (
     <nav className="space-y-1">
       {NAV.map(({ href, label, icon: Icon }) => {
@@ -55,6 +51,7 @@ export function AppShell({
           <Link
             key={href}
             href={href}
+            onClick={() => setMenuOpen(false)}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
               active

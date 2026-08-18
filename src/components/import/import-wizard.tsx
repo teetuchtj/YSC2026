@@ -13,7 +13,7 @@ import {
   type MappedResult,
 } from "@/lib/import-mapping";
 import { importMaterials, type ImportMode, type ImportSummary } from "@/app/actions/import";
-import { materialStatus, daysToStockout, STATUS_LABEL } from "@/lib/domain";
+import { materialStatus, daysToStockout } from "@/lib/domain";
 import { fmtNumber, fmtCurrency, fmtInt } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";

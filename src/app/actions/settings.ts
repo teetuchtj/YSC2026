@@ -1,24 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/types";
+import { parseRecipients } from "@/lib/email-list";
 import { assertSiteAccess, fail, numberField, ok } from "./_helpers";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-export function parseRecipients(raw: string): string[] {
-  const emails = raw
-    .split(/[,\n;]/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const invalid = emails.filter((e) => !EMAIL_RE.test(e));
-  if (invalid.length > 0) {
-    throw new Error(`อีเมลไม่ถูกต้อง: ${invalid.join(", ")}`);
-  }
-  return [...new Set(emails)];
-}
 
 export async function updateAlertSettings(
   siteId: string,

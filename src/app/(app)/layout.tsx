@@ -5,6 +5,9 @@ import { AppShell } from "@/components/app-shell";
 import { ToastProvider } from "@/components/ui/toast";
 import { FirstSiteScreen } from "@/components/first-site-screen";
 
+// ข้อมูลทั้งหมดขึ้นกับผู้ใช้และไซต์งานที่เลือก จึงเรนเดอร์ตอนมีคำขอเสมอ
+export const dynamic = "force-dynamic";
+
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const supabase = await createClient();
   const {

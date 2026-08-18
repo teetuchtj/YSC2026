@@ -9,8 +9,10 @@ import { requireSupabaseEnv } from "@/lib/env";
  * ใน Server Component การเขียนคุกกี้จะถูกละเว้น — middleware เป็นผู้ต่ออายุ session ให้
  */
 export async function createClient() {
-  const { url, anonKey } = requireSupabaseEnv();
+  // อ่านคุกกี้ก่อน เพื่อให้ Next ทำเครื่องหมายว่าเส้นทางนี้เป็น dynamic
+  // ไม่เช่นนั้นตอน build จะพยายาม prerender แล้วไปสะดุดที่การตรวจ env
   const cookieStore = await cookies();
+  const { url, anonKey } = requireSupabaseEnv();
 
   return createServerClient(url, anonKey, {
     cookies: {

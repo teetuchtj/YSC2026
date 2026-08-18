@@ -67,3 +67,30 @@ test("stockValue: ปัดทศนิยม 2 ตำแหน่ง", () => {
   assert.equal(stockValue(3, 0.1), 0.3);
   assert.equal(stockValue(140, 138), 19320);
 });
+
+import { parseRecipients, isValidEmail } from "../email-list.ts";
+
+test("parseRecipients: รับได้ทั้งจุลภาค อัฒภาค และขึ้นบรรทัดใหม่", () => {
+  assert.deepEqual(parseRecipients("a@x.com, b@x.com\nc@x.com; d@x.com"), [
+    "a@x.com",
+    "b@x.com",
+    "c@x.com",
+    "d@x.com",
+  ]);
+});
+
+test("parseRecipients: ตัดค่าซ้ำและช่องว่างส่วนเกิน", () => {
+  assert.deepEqual(parseRecipients("  a@x.com , a@x.com ,, \n"), ["a@x.com"]);
+  assert.deepEqual(parseRecipients(""), []);
+});
+
+test("parseRecipients: บอกได้ว่าอีเมลไหนผิดรูปแบบ", () => {
+  assert.throws(() => parseRecipients("a@x.com, ไม่ใช่อีเมล"), /ไม่ใช่อีเมล/);
+  assert.throws(() => parseRecipients("nope"), /อีเมลไม่ถูกต้อง/);
+});
+
+test("isValidEmail", () => {
+  assert.equal(isValidEmail("site@example.co.th"), true);
+  assert.equal(isValidEmail("a@b"), false);
+  assert.equal(isValidEmail(""), false);
+});
