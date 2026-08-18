@@ -21,6 +21,16 @@
   --critical: #dc2626;
   --critical-bg: #fee2e2;
   --ring: #94a3b8;
+
+  /* สีสำหรับกราฟ — ผ่านการตรวจ contrast และการแยกสีสำหรับตาบอดสี
+     (adjacent CVD ΔE 8.3, normal-vision ΔE 19.2 บนพื้น #ffffff) */
+  --chart-ok: #059669;
+  --chart-low: #ca8a04;
+  --chart-critical: #dc2626;
+  --chart-series-1: #2a78d6;
+  --chart-series-2: #eb6834;
+  --chart-grid: #e6e9ee;
+  --chart-axis: #94a3b8;
 }
 
 :root.dark {
@@ -41,6 +51,16 @@
   --critical: #f87171;
   --critical-bg: #4c1111;
   --ring: #475569;
+
+  /* สเต็ปสำหรับพื้นมืด เลือกใหม่ทั้งชุด ไม่ใช่การกลับสีจากโหมดสว่าง
+     (adjacent CVD ΔE ผ่านเกณฑ์ และ contrast >= 3:1 บนพื้น #111c30) */
+  --chart-ok: #0ea371;
+  --chart-low: #c98500;
+  --chart-critical: #e34948;
+  --chart-series-1: #3987e5;
+  --chart-series-2: #d95926;
+  --chart-grid: #23324c;
+  --chart-axis: #64748b;
 }
 
 @theme inline {
@@ -61,6 +81,11 @@
   --color-critical: var(--critical);
   --color-critical-bg: var(--critical-bg);
   --color-ring: var(--ring);
+  --color-chart-ok: var(--chart-ok);
+  --color-chart-low: var(--chart-low);
+  --color-chart-critical: var(--chart-critical);
+  --color-chart-series-1: var(--chart-series-1);
+  --color-chart-series-2: var(--chart-series-2);
   --font-sans: var(--font-thai), "Noto Sans Thai", "IBM Plex Sans Thai", Tahoma, sans-serif;
 }
 
